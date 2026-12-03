@@ -1,83 +1,3325 @@
-local _LP_CONFIG = {
-  HOST_URL = "https://exec.luaprotect.dev",
-  WS_URL = "wss://exec.luaprotect.dev/ws",
-  SCRIPT_ID = "_j_SnmDcLwH0Xgxp",
-  SCRIPT_NAME = "rat.hook2",
-  RUNNER_ID = "5567ad139cdf78880f6c6c102c5f1cea",
-  RUNNER_KEY = "5f1c536a82fa0272adf7d49bd8cd72142a8e64a0fa90e5e4aeff5e33317f140c",
-  NESTED_IMPORT = "0",
-  DISABLE_NOTIFICATIONS = 0,
-  THEME_BG = "",
-  THEME_ACCENT = "",
-  THEME_TEXT = "",
-  RUNNER_KEY_PROMPT = "0",
-  KEY_FLOW_URL = "",
-  DISCORD_INVITE = "",
-  CONTINUOUS_SESSION = "0",
-  CONTINUOUS_RECONNECT = "0",
-  HANDOFF_RUNNER_ID = "",
-  HANDOFF_KEY = "",
-  HANDOFF_RUN_ID = "",
-  HANDOFF_SESSION_ID = ""
-};
-_LP_CONFIG = _LP_CONFIG;
-_LP_RUNNER_CONFIG = _LP_CONFIG;
-if typeof(getgenv) == "function" then pcall(function() getgenv()._LP_RUNNER_CONFIG = _LP_CONFIG end) end
-if typeof(shared) == "table" then pcall(function() shared._LP_RUNNER_CONFIG = _LP_CONFIG end) end
-if typeof(_G) == "table" then pcall(function() _G._LP_RUNNER_CONFIG = _LP_CONFIG end) end
-if typeof(getrenv) == "function" then pcall(function() getrenv()._LP_RUNNER_CONFIG = _LP_CONFIG end) end
-local _lpT0 = os.clock()
-local function _lpM(l) pcall(function() if getgenv().LUAPROTECT_TIMING == true then local f = "luaprotect-timing.txt"; local line = string.format("[stub] %-18s %8.1f ms", l, (os.clock() - _lpT0) * 1000); print(line); if appendfile then if isfile and not isfile(f) and writefile then writefile(f, "") end appendfile(f, line .. "\n") end end end) end
-_lpM("stub start")
-local _h, _n = "9476baf1889edf59638a09ef", 754757
-local _H = "9476baf1889edf59638a09efd72211b99caf7b344a618c424050e67f2933d6a9"
-local function _cacheOk(s)
-    if type(s) ~= "string" or #s ~= _n then return false end
-    local ok, h = pcall(function() local c = (typeof(crypt) == "table" and crypt) or (syn and syn.crypt); if c and c.hash then return c.hash(s, "sha256") end end)
-    if ok and type(h) == "string" and #h == 64 and not h:find("[^%x]") then return h:lower() == _H end
-    return true
+
+
+
+
+
+local a=game:GetService"Players"
+local b=game:GetService"RunService"
+local c=game:GetService"UserInputService"
+local d=game:GetService"TweenService"
+local e=game:GetService"Lighting"
+local f=game:GetService"HttpService"
+local g=game:GetService"ReplicatedStorage"
+local h=game:GetService"VirtualInputManager"
+local i=game:GetService"Stats"
+local j
+repeat task.wait()until a.LocalPlayer
+j=a.LocalPlayer
+local k=j:WaitForChild"PlayerGui"
+local l=workspace.CurrentCamera
+
+
+
+if k:FindFirstChild"RatHookUI"then
+k.RatHookUI:Destroy()
 end
-local _p = "luaprotect/runner_" .. _h .. ".lua"
-local _s
-pcall(function() if isfile and isfile(_p) then _s = readfile(_p) end end)
-if not _cacheOk(_s) then
-    for _i = 1, 3 do
-        local _ok, _r = pcall(game.HttpGet, game, "https://exec.luaprotect.dev/api/runner-body/" .. _h)
-        if _ok and type(_r) == "string" and #_r == _n then _s = _r break end
-        _s = nil
-        task.wait(0.4 * _i)
-    end
-    if not _s then error("[LuaProtect] could not download the loader (network error or the loader was just updated) - execute again", 0) end
-    if #_s == _n then
-        pcall(function()
-            if not isfolder("luaprotect") then makefolder("luaprotect") end
-            if listfiles then for _, f in ipairs(listfiles("luaprotect")) do
-                if tostring(f):find("runner_", 1, true) then pcall(delfile, f) end
-            end end
-            writefile(_p, _s)
-        end)
-    end
+local m=Color3.fromRGB(135,32,36)
+local n=Color3.fromRGB(21,9,10)
+local o={
+Background=n,
+TopBar=Color3.fromRGB(28,12,13),
+SectionBg=Color3.fromRGB(25,11,12),
+ElementBg=Color3.fromRGB(34,14,16),
+BorderOuter=m,
+BorderInner=Color3.fromRGB(95,24,27),
+Accent=m,
+TextMain=Color3.fromRGB(215,165,168),
+TextMuted=Color3.fromRGB(130,75,78),
+}
+local p={
+Words={"BeeBee","Rat","Wallyipe"},
+MaxWords=70,
+SpawnInterval=0.20,
+MinFallTime=7.5,
+MaxFallTime=12.5,
+MinTextSize=11,
+MaxTextSize=13,
+}
+local q=Enum.Font.Code
+local function Create(r,s,t)
+local u=Instance.new(r)
+for v,w in pairs(s or{})do u[v]=w end
+for v,w in pairs(t or{})do w.Parent=u end
+return u
 end
-_lpM("runner text ready")
-local _f, _e = loadstring(_s)
-_lpM("runner compiled")
-_s = nil
-if not _f then error("[LuaProtect] runner failed to load: " .. tostring(_e), 0) end
--- The executor's Lua heap is small (~128 MB): a small incremental step (never a full, stop-the-world collection) before this run starts.
-pcall(collectgarbage, "step", 64)
-_lpM("starting runner")
-local _res = table.pack(pcall(_f, ...))
-if _res[1] then return table.unpack(_res, 2, _res.n) end
-local _err = tostring(_res[2])
-if not _err:find("attempt to", 1, true) then error(_res[2], 0) end
-pcall(function()
-    local _rq = (syn and syn.request) or request or http_request or (http and http.request)
-    local _ex = "unknown"; pcall(function() _ex = tostring((identifyexecutor and identifyexecutor()) or "unknown") end)
-    local _hs = game:GetService("HttpService")
-    _rq({ Url = "https://exec.luaprotect.dev/api/runner-diag", Method = "POST", Headers = { ["Content-Type"] = "application/json" },
-        Body = _hs:JSONEncode({ events = { { kind = "script_error", message = "obfuscated runner failed: " .. _err:sub(1, 240), phase = "obf_runner", executor = _ex, scriptId = "_j_SnmDcLwH0Xgxp" } } }) })
+local function AddCorner(r,s)
+return Create("UICorner",{CornerRadius=UDim.new(0,s or 4),Parent=r})
+end
+local function AddStroke(r,s,t)
+return Create("UIStroke",{
+Color=s,
+Thickness=t or 1,
+ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual,
+Parent=r
+})
+end
+local r=Create("ScreenGui",{
+Name="RatHookUI",
+ResetOnSpawn=false,
+IgnoreGuiInset=true,
+ZIndexBehavior=Enum.ZIndexBehavior.Sibling,
+Parent=k
+})
+local s=Create("Frame",{
+Name="ScreenDim",Size=UDim2.new(1,0,1,0),
+BackgroundColor3=Color3.fromRGB(10,4,5),BackgroundTransparency=1,
+BorderSizePixel=0,ZIndex=1,Visible=false,Parent=r
+})
+local t=Create("Frame",{
+Name="WordSnow",Size=UDim2.new(1,0,1,0),
+BackgroundTransparency=1,ZIndex=2,Visible=false,Parent=r
+})
+
+local u=Create("Frame",{
+Name="Watermark",Size=UDim2.new(0,0,0,22),
+AutomaticSize=Enum.AutomaticSize.X,AnchorPoint=Vector2.new(0.5,0),
+Position=UDim2.new(0.5,0,0,10),BackgroundColor3=o.TopBar,
+BorderSizePixel=0,ZIndex=10,Parent=r
+})
+AddStroke(u,o.BorderInner,1)
+Create("Frame",{
+Size=UDim2.new(1,0,0,2),Position=UDim2.new(0,0,1,-2),
+BackgroundColor3=o.Accent,BorderSizePixel=0,ZIndex=11,Parent=u
+})
+Create("UIPadding",{PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,10),Parent=u})
+local v=Create("TextLabel",{
+Size=UDim2.new(0,0,1,0),AutomaticSize=Enum.AutomaticSize.X,
+BackgroundTransparency=1,RichText=true,
+Text='<font color="rgb(135,32,36)">rat.hook</font> | discord.gg/JwKy9mx2D | 60 FPS | 0 PING',
+Font=q,TextSize=12,TextColor3=o.TextMain,ZIndex=11,Parent=u
+})
+do
+local w=0;local x=tick()
+b.RenderStepped:Connect(function()
+w+=1
+local y=tick()
+if y-x>=0.5 then
+local z=math.floor(w/(y-x)+0.5)
+w=0;x=y
+local A=0
+pcall(function()A=math.floor(i.Network.ServerStatsItem["Data Ping"]:GetValue())end)
+v.Text=string.format(
+'<font color="rgb(135,32,36)">rat.hook</font> | discord.gg/JwKy9mx2D | %d FPS | %d PING',z,A
+)
+end
 end)
-local _ok2, _pl = pcall(game.HttpGet, game, "https://exec.luaprotect.dev/api/run/_j_SnmDcLwH0Xgxp?plain=1")
-local _pf = _ok2 and type(_pl) == "string" and loadstring(_pl)
-if _pf then return _pf(...) end
-error(_res[2], 0)
+end
+
+local w=Create("Frame",{
+Name="Notifications",Size=UDim2.new(0,260,0,300),
+AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-16,0.28,0),
+BackgroundTransparency=1,ZIndex=15,Parent=r
+},{
+Create("UIListLayout",{
+SortOrder=Enum.SortOrder.LayoutOrder,
+HorizontalAlignment=Enum.HorizontalAlignment.Right,
+VerticalAlignment=Enum.VerticalAlignment.Top,
+Padding=UDim.new(0,5)
+})
+})
+
+local x=Create("CanvasGroup",{
+Name="MainFrame",Size=UDim2.new(0,600,0,820),
+Position=UDim2.new(0.5,-300,0.5,-410),BackgroundColor3=o.Background,
+BorderSizePixel=0,GroupTransparency=1,ZIndex=5,Visible=true,Parent=r
+})
+AddCorner(x,6)
+AddStroke(x,o.BorderOuter,1.5)
+local y=Create("Frame",{Size=UDim2.new(1,0,0,44),BackgroundTransparency=1,Parent=x})
+local z=Create("Frame",{
+Size=UDim2.new(0,0,0,26),AutomaticSize=Enum.AutomaticSize.X,
+Position=UDim2.new(0,10,0,10),BackgroundColor3=o.TopBar,BorderSizePixel=0,Parent=x
+})
+AddCorner(z,4);AddStroke(z,o.BorderOuter,1)
+Create("UIPadding",{PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,12),Parent=z})
+Create("TextLabel",{
+Size=UDim2.new(0,0,1,0),AutomaticSize=Enum.AutomaticSize.X,
+BackgroundTransparency=1,Text="Rat.Hook",Font=q,
+TextSize=14,TextColor3=o.TextMain,Parent=z
+})
+local A=Create("TextBox",{
+Size=UDim2.new(0,165,0,24),Position=UDim2.new(1,-175,0,11),
+BackgroundColor3=o.ElementBg,BorderSizePixel=0,
+PlaceholderText="Search...",PlaceholderColor3=o.TextMuted,
+Text="",Font=q,TextSize=12,TextColor3=o.TextMain,
+ClearTextOnFocus=false,Parent=x
+})
+AddCorner(A,4);AddStroke(A,o.BorderOuter,1)
+Create("UIPadding",{PaddingLeft=UDim.new(0,8),Parent=A})
+do
+local B,C,D
+y.InputBegan:Connect(function(E)
+if E.UserInputType==Enum.UserInputType.MouseButton1 then
+B=true;C=E.Position;D=x.Position
+end
+end)
+c.InputChanged:Connect(function(E)
+if B and E.UserInputType==Enum.UserInputType.MouseMovement then
+local F=E.Position-C
+local G=UDim2.new(D.X.Scale,D.X.Offset+F.X,D.Y.Scale,D.Y.Offset+F.Y)
+d:Create(x,TweenInfo.new(0.06,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Position=G}):Play()
+end
+end)
+c.InputEnded:Connect(function(E)
+if E.UserInputType==Enum.UserInputType.MouseButton1 then B=false end
+end)
+end
+local B=Create("Frame",{
+Size=UDim2.new(1,-20,0,26),Position=UDim2.new(0,10,0,44),
+BackgroundTransparency=1,Parent=x
+},{
+Create("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,Padding=UDim.new(0,5)})
+})
+local C=Create("Frame",{
+Size=UDim2.new(1,-16,1,-86),Position=UDim2.new(0,8,0,78),
+BackgroundTransparency=1,Parent=x
+})
+
+local D={}
+local function UpdateSnowBrightness()
+local E=#D
+local F=math.clamp(E/(p.MaxWords*0.75),0,1)
+local G=0.78-(0.62*F)
+for H,I in ipairs(D)do
+if I and I.Parent then I.TextTransparency=G end
+end
+end
+local function SpawnSnowWord()
+if not t.Visible or#D>=p.MaxWords then return end
+local E=p.Words[math.random(1,#p.Words)]
+local F=math.random(5,95)/100
+local G=(math.random(0,1)==0)and-1 or 1
+local H=G*(math.random(80,240)/1000)
+local I=math.random(p.MinFallTime*10,p.MaxFallTime*10)/10
+local J=Create("TextLabel",{
+Size=UDim2.new(0,100,0,18),AnchorPoint=Vector2.new(0.5,0.5),
+Position=UDim2.new(F,0,-4E-2,0),Rotation=G*math.random(4,14),
+BackgroundTransparency=1,Text=E,Font=q,
+TextSize=math.random(p.MinTextSize,p.MaxTextSize),
+TextColor3=o.TextMain,TextTransparency=0.78,ZIndex=2,Parent=t
+})
+table.insert(D,J);UpdateSnowBrightness()
+local K=math.clamp(F+H,-5E-2,1.05)
+local L=d:Create(J,TweenInfo.new(I,Enum.EasingStyle.Linear),{Position=UDim2.new(K,0,1.05,0)})
+L:Play()
+L.Completed:Connect(function()
+for M,N in ipairs(D)do
+if N==J then table.remove(D,M);break end
+end
+if J then J:Destroy()end
+UpdateSnowBrightness()
+end)
+end
+task.spawn(function()
+while r and r.Parent do
+if t.Visible then SpawnSnowWord()end
+task.wait(p.SpawnInterval)
+end
+end)
+
+local E=true
+local F=false
+local function SetMenuVisible(G)
+if F then return end
+F=true;E=G
+if G then
+x.Visible=true;s.Visible=true;t.Visible=true
+d:Create(s,TweenInfo.new(0.32,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{BackgroundTransparency=0.45}):Play()
+local H=d:Create(x,TweenInfo.new(0.32,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{GroupTransparency=0})
+H:Play();H.Completed:Connect(function()F=false end)
+else
+d:Create(s,TweenInfo.new(0.24,Enum.EasingStyle.Quart,Enum.EasingDirection.In),{BackgroundTransparency=1}):Play()
+local H=d:Create(x,TweenInfo.new(0.24,Enum.EasingStyle.Quart,Enum.EasingDirection.In),{GroupTransparency=1})
+H:Play()
+H.Completed:Connect(function()
+x.Visible=false;s.Visible=false;t.Visible=false;F=false
+end)
+end
+end
+task.defer(function()SetMenuVisible(true)end)
+
+
+
+local G={Tabs={},SearchableItems={},CurrentTab=nil,IsSwitchingTab=false}
+function G.Notify(H,I,J)
+J=J or 4
+local K=Create("Frame",{
+Size=UDim2.new(0,0,0,22),AutomaticSize=Enum.AutomaticSize.X,
+BackgroundTransparency=1,Parent=w
+})
+local L=Create("CanvasGroup",{
+Size=UDim2.new(0,0,1,0),AutomaticSize=Enum.AutomaticSize.X,
+Position=UDim2.new(0,30,0,0),BackgroundColor3=o.TopBar,
+BorderSizePixel=0,GroupTransparency=1,Parent=K
+})
+AddStroke(L,o.BorderInner,1)
+Create("Frame",{Size=UDim2.new(0,2,1,0),BackgroundColor3=o.Accent,BorderSizePixel=0,Parent=L})
+Create("UIPadding",{PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,10),Parent=L})
+Create("TextLabel",{
+Size=UDim2.new(0,0,1,0),AutomaticSize=Enum.AutomaticSize.X,
+BackgroundTransparency=1,Text=tostring(I),Font=q,
+TextSize=12,TextColor3=o.TextMain,Parent=L
+})
+d:Create(L,TweenInfo.new(0.28,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{
+Position=UDim2.new(0,0,0,0),GroupTransparency=0
+}):Play()
+task.delay(J,function()
+if not L or not L.Parent then return end
+local M=d:Create(L,TweenInfo.new(0.24,Enum.EasingStyle.Quart,Enum.EasingDirection.In),{
+Position=UDim2.new(0,30,0,0),GroupTransparency=1
+})
+M:Play()
+M.Completed:Connect(function()if K then K:Destroy()end end)
+end)
+end
+function G.CreateTab(H,I)
+local J=Create("TextButton",{
+Size=UDim2.new(0,0,1,0),AutomaticSize=Enum.AutomaticSize.X,
+BackgroundColor3=o.TopBar,BorderSizePixel=0,Text=I,
+Font=q,TextSize=12,TextColor3=o.TextMuted,AutoButtonColor=false,Parent=B
+})
+AddCorner(J,4)
+local K=AddStroke(J,o.BorderInner,1)
+Create("UIPadding",{PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,10),Parent=J})
+local L=Create("CanvasGroup",{
+Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,
+GroupTransparency=1,Visible=false,Parent=C
+})
+local M={}
+for N=1,3 do
+local O=(N-1)*(0.3333333333333333)
+local P=Create("ScrollingFrame",{
+Name="Column_"..N,Size=UDim2.new(0.3333333333333333,-6,1,0),
+Position=UDim2.new(O,(N-1)*3,0,0),BackgroundTransparency=1,
+BorderSizePixel=0,ScrollBarThickness=2,ScrollBarImageColor3=o.Accent,
+CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,Parent=L
+},{
+Create("UIListLayout",{SortOrder=Enum.SortOrder.LayoutOrder,Padding=UDim.new(0,10)}),
+Create("UIPadding",{PaddingTop=UDim.new(0,8),PaddingBottom=UDim.new(0,8),PaddingLeft=UDim.new(0,2),PaddingRight=UDim.new(0,4)})
+})
+M[N]=P
+end
+local N={Btn=J,Stroke=K,Page=L}
+local function Select()
+if G.IsSwitchingTab or G.CurrentTab==N then return end
+G.IsSwitchingTab=true
+for O,P in pairs(G.Tabs)do
+local Q=(P==N)
+d:Create(P.Btn,TweenInfo.new(0.2,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
+TextColor3=Q and o.TextMain or o.TextMuted,
+BackgroundColor3=Q and o.ElementBg or o.TopBar
+}):Play()
+d:Create(P.Stroke,TweenInfo.new(0.2,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
+Color=Q and o.BorderOuter or o.BorderInner
+}):Play()
+end
+local O=G.CurrentTab;G.CurrentTab=N
+local function ShowNewTab()
+L.GroupTransparency=1;L.Visible=true
+local P=d:Create(L,TweenInfo.new(0.2,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{GroupTransparency=0})
+P:Play();P.Completed:Connect(function()G.IsSwitchingTab=false end)
+end
+if O and O.Page.Visible then
+local P=d:Create(O.Page,TweenInfo.new(0.15,Enum.EasingStyle.Quart,Enum.EasingDirection.In),{GroupTransparency=1})
+P:Play();P.Completed:Connect(function()O.Page.Visible=false;ShowNewTab()end)
+else
+ShowNewTab()
+end
+end
+J.MouseButton1Click:Connect(Select)
+table.insert(G.Tabs,N)
+if#G.Tabs==1 then Select()end
+local O={}
+function O.CreateSection(P,Q,R)
+local S=M[math.clamp(R or 1,1,3)]
+local T=Create("Frame",{
+Size=UDim2.new(1,0,0,40),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundColor3=o.SectionBg,BorderSizePixel=0,Parent=S
+})
+AddCorner(T,5);AddStroke(T,o.BorderOuter,1)
+local U=Create("TextLabel",{
+Size=UDim2.new(0,0,0,15),AutomaticSize=Enum.AutomaticSize.X,
+Position=UDim2.new(0,8,0,-7),BackgroundColor3=o.Background,
+BorderSizePixel=0,Text=" "..Q.." ",Font=q,
+TextSize=11,TextColor3=o.TextMain,Parent=T
+})
+AddCorner(U,3)
+local V=Create("Frame",{
+Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundTransparency=1,Parent=T
+},{
+Create("UIListLayout",{SortOrder=Enum.SortOrder.LayoutOrder,Padding=UDim.new(0,7)}),
+Create("UIPadding",{PaddingTop=UDim.new(0,12),PaddingBottom=UDim.new(0,9),PaddingLeft=UDim.new(0,8),PaddingRight=UDim.new(0,8)})
+})
+local W={}
+function W.Clear(X)
+for Y,Z in ipairs(V:GetChildren())do
+if Z:IsA"GuiObject"then Z:Destroy()end
+end
+end
+
+function W.AddToggle(X,Y,Z,_,aa)
+local ab=Z or false
+local ac
+local ad=false
+local ae=Create("Frame",{Size=UDim2.new(1,0,0,16),BackgroundTransparency=1,Parent=V})
+local af=Create("TextButton",{
+Size=UDim2.new(0,13,0,13),Position=UDim2.new(0,0,0.5,-6.5),
+BackgroundColor3=o.ElementBg,BorderSizePixel=0,Text="",AutoButtonColor=false,Parent=ae
+})
+AddCorner(af,3);AddStroke(af,o.BorderOuter,1)
+local ag=Create("Frame",{
+Size=UDim2.new(1,0,1,0),AnchorPoint=Vector2.new(0.5,0.5),
+Position=UDim2.new(0.5,0,0.5,0),BackgroundColor3=o.Accent,
+BackgroundTransparency=ab and 0 or 1,BorderSizePixel=0,Parent=af
+})
+AddCorner(ag,3)
+local ah=Create("UIScale",{Scale=ab and 1 or 0,Parent=ag})
+local ai=Create("TextButton",{
+Size=UDim2.new(1,_ and-62 or-20,1,0),Position=UDim2.new(0,18,0,0),
+BackgroundTransparency=1,Text=Y,Font=q,TextSize=11,
+TextColor3=ab and o.TextMain or o.TextMuted,
+TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,
+AutoButtonColor=false,Parent=ae
+})
+local function SetState(aj)
+ab=aj
+d:Create(ah,TweenInfo.new(0.18,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{Scale=ab and 1 or 0}):Play()
+d:Create(ag,TweenInfo.new(0.18,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{BackgroundTransparency=ab and 0 or 1}):Play()
+d:Create(ai,TweenInfo.new(0.18,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{TextColor3=ab and o.TextMain or o.TextMuted}):Play()
+if aa then aa(ab)end
+end
+af.MouseButton1Click:Connect(function()SetState(not ab)end)
+ai.MouseButton1Click:Connect(function()SetState(not ab)end)
+if _ then
+local aj=Create("TextButton",{
+Size=UDim2.new(0,44,0,15),Position=UDim2.new(1,-44,0.5,-7.5),
+BackgroundColor3=o.ElementBg,BorderSizePixel=0,Text="[None]",
+Font=q,TextSize=10,TextColor3=o.TextMuted,AutoButtonColor=false,Parent=ae
+})
+AddCorner(aj,3);AddStroke(aj,o.BorderInner,1)
+aj.MouseButton1Click:Connect(function()
+ad=true;aj.Text="[...]"
+d:Create(aj,TweenInfo.new(0.15),{TextColor3=o.TextMain}):Play()
+end)
+c.InputBegan:Connect(function(ak,al)
+if ad and ak.UserInputType==Enum.UserInputType.Keyboard then
+ad=false
+if ak.KeyCode==Enum.KeyCode.Backspace or ak.KeyCode==Enum.KeyCode.Escape then
+ac=nil;aj.Text="[None]"
+else
+ac=ak.KeyCode;aj.Text="["..ak.KeyCode.Name.."]"
+end
+d:Create(aj,TweenInfo.new(0.15),{TextColor3=o.TextMuted}):Play()
+elseif not al and ac and ak.KeyCode==ac then
+SetState(not ab)
+end
+end)
+end
+table.insert(G.SearchableItems,{Name=Y:lower(),Instance=ae})
+return{Set=SetState,Get=function()return ab end,GetKey=function()return ac end}
+end
+
+function W.AddSlider(aa,ab,ac,ad,ae,af,ag)
+local ah=math.clamp(ae or ac,ac,ad)
+local ai=false
+local aj=Create("Frame",{Size=UDim2.new(1,0,0,26),BackgroundTransparency=1,Parent=V})
+local ak=Create("Frame",{Size=UDim2.new(1,0,0,13),BackgroundTransparency=1,Parent=aj})
+Create("TextLabel",{
+Size=UDim2.new(0.7,0,1,0),BackgroundTransparency=1,Text=ab,
+Font=q,TextSize=11,TextColor3=o.TextMain,
+TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,Parent=ak
+})
+local al=Create("TextLabel",{
+Size=UDim2.new(0.3,0,1,0),Position=UDim2.new(0.7,0,0,0),
+BackgroundTransparency=1,Text=tostring(ah)..(af or""),
+Font=q,TextSize=11,TextColor3=o.TextMain,
+TextXAlignment=Enum.TextXAlignment.Right,Parent=ak
+})
+local X=Create("TextButton",{
+Size=UDim2.new(1,0,0,8),Position=UDim2.new(0,0,0,16),
+BackgroundColor3=o.ElementBg,BorderSizePixel=0,Text="",AutoButtonColor=false,Parent=aj
+})
+AddCorner(X,3);AddStroke(X,o.BorderOuter,1)
+local Y=Create("Frame",{
+Size=UDim2.new((ah-ac)/(ad-ac),0,1,0),
+BackgroundColor3=o.Accent,BorderSizePixel=0,Parent=X
+})
+AddCorner(Y,3)
+local function Update(Z)
+local _=math.clamp((Z-X.AbsolutePosition.X)/X.AbsoluteSize.X,0,1)
+ah=math.floor(ac+(ad-ac)*_+0.5)
+d:Create(Y,TweenInfo.new(0.08,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
+Size=UDim2.new((ah-ac)/(ad-ac),0,1,0)
+}):Play()
+al.Text=tostring(ah)..(af or"")
+if ag then ag(ah)end
+end
+X.InputBegan:Connect(function(Z)
+if Z.UserInputType==Enum.UserInputType.MouseButton1 then ai=true;Update(Z.Position.X)end
+end)
+c.InputChanged:Connect(function(Z)
+if ai and Z.UserInputType==Enum.UserInputType.MouseMovement then Update(Z.Position.X)end
+end)
+c.InputEnded:Connect(function(Z)
+if Z.UserInputType==Enum.UserInputType.MouseButton1 then ai=false end
+end)
+table.insert(G.SearchableItems,{Name=ab:lower(),Instance=aj})
+return{Set=function(Z)ah=Z;local _=(Z-ac)/(ad-ac);Y.Size=UDim2.new(_,0,1,0);al.Text=tostring(Z)..(af or"");if ag then ag(Z)end end}
+end
+
+function W.AddDropdown(aa,ab,ac,ad,ae)
+local af=ad or ac[1]
+local ag=false
+local ah=Create("Frame",{
+Size=UDim2.new(1,0,0,32),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundTransparency=1,Parent=V
+})
+Create("TextLabel",{
+Size=UDim2.new(1,0,0,13),BackgroundTransparency=1,Text=ab,
+Font=q,TextSize=11,TextColor3=o.TextMain,
+TextXAlignment=Enum.TextXAlignment.Left,Parent=ah
+})
+local ai=Create("TextButton",{
+Size=UDim2.new(1,0,0,19),Position=UDim2.new(0,0,0,14),
+BackgroundColor3=o.ElementBg,BorderSizePixel=0,Text="  "..tostring(af),
+Font=q,TextSize=11,TextColor3=o.TextMain,
+TextXAlignment=Enum.TextXAlignment.Left,AutoButtonColor=false,Parent=ah
+})
+AddCorner(ai,3);AddStroke(ai,o.BorderOuter,1)
+local aj=Create("TextLabel",{
+Size=UDim2.new(0,18,1,0),Position=UDim2.new(1,-18,0,0),
+BackgroundTransparency=1,Text="▼",Font=q,TextSize=9,
+TextColor3=o.TextMain,Parent=ai
+})
+local ak=Create("ScrollingFrame",{
+Size=UDim2.new(1,0,0,150),Position=UDim2.new(0,0,0,35),
+BackgroundColor3=o.TopBar,BorderSizePixel=0,Visible=false,Parent=ah,
+ScrollBarThickness=2,ScrollBarImageColor3=o.Accent,
+CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y
+},{Create("UIListLayout",{SortOrder=Enum.SortOrder.LayoutOrder})})
+AddCorner(ak,4);AddStroke(ak,o.BorderOuter,1)
+local function ToggleList(al)
+ag=al
+aj.Text=ag and"▲"or"▼"
+ak.Visible=ag
+end
+for al,X in ipairs(ac)do
+local Y=Create("TextButton",{
+Size=UDim2.new(1,0,0,19),BackgroundColor3=o.TopBar,BorderSizePixel=0,
+Text="  "..tostring(X),Font=q,TextSize=11,
+TextColor3=(X==af)and o.TextMain or o.TextMuted,
+TextXAlignment=Enum.TextXAlignment.Left,AutoButtonColor=false,Parent=ak
+})
+Y.MouseButton1Click:Connect(function()
+af=X;ai.Text="  "..tostring(X);ToggleList(false)
+for Z,_ in ipairs(ak:GetChildren())do
+if _:IsA"TextButton"then _.TextColor3=(_.Text=="  "..tostring(X))and o.TextMain or o.TextMuted end
+end
+if ae then ae(X)end
+end)
+end
+ai.MouseButton1Click:Connect(function()ToggleList(not ag)end)
+table.insert(G.SearchableItems,{Name=ab:lower(),Instance=ah})
+end
+
+function W.AddInput(aa,ab,ac,ad)
+local ae=Create("Frame",{Size=UDim2.new(1,0,0,32),BackgroundTransparency=1,Parent=V})
+Create("TextLabel",{
+Size=UDim2.new(1,0,0,13),BackgroundTransparency=1,Text=ab,
+Font=q,TextSize=11,TextColor3=o.TextMain,
+TextXAlignment=Enum.TextXAlignment.Left,Parent=ae
+})
+local af=Create("TextBox",{
+Size=UDim2.new(1,0,0,19),Position=UDim2.new(0,0,0,14),
+BackgroundColor3=o.ElementBg,BorderSizePixel=0,
+PlaceholderText=ac or"",Text=ac or"",
+Font=q,TextSize=11,TextColor3=o.TextMain,
+ClearTextOnFocus=false,Parent=ae
+})
+AddCorner(af,3);AddStroke(af,o.BorderOuter,1)
+Create("UIPadding",{PaddingLeft=UDim.new(0,6),Parent=af})
+af.FocusLost:Connect(function()if ad then ad(af.Text)end end)
+table.insert(G.SearchableItems,{Name=ab:lower(),Instance=ae})
+return{Get=function()return af.Text end,Set=function(ag)af.Text=ag end}
+end
+
+function W.AddButton(aa,ab,ac)
+local ad=Create("TextButton",{
+Size=UDim2.new(1,0,0,22),BackgroundColor3=o.ElementBg,
+BorderSizePixel=0,Text=ab,Font=q,TextSize=11,
+TextColor3=o.TextMain,AutoButtonColor=false,Parent=V
+})
+AddCorner(ad,3);AddStroke(ad,o.BorderOuter,1)
+ad.MouseButton1Click:Connect(function()if ac then ac()end end)
+table.insert(G.SearchableItems,{Name=ab:lower(),Instance=ad})
+end
+
+function W.AddColorPicker(aa,ab,ac,ad,ae)
+local af=ac or Color3.fromRGB(255,255,255)
+local ag=ad or 0
+local ah,ai,aj=0,1,1
+local ak=false
+local al=Create("Frame",{
+Size=UDim2.new(1,0,0,22),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundTransparency=1,Parent=V
+})
+local X=Create("Frame",{
+Size=UDim2.new(1,0,0,22),BackgroundTransparency=1,Parent=al
+})
+Create("TextLabel",{
+Size=UDim2.new(0.6,0,1,0),BackgroundTransparency=1,Text=ab,
+Font=q,TextSize=11,TextColor3=o.TextMain,
+TextXAlignment=Enum.TextXAlignment.Left,Parent=X
+})
+local Y=Create("TextButton",{
+Size=UDim2.new(0,60,0,18),Position=UDim2.new(1,-60,0.5,-9),
+BackgroundColor3=af,BorderSizePixel=0,Text="",
+AutoButtonColor=false,Parent=X
+})
+AddCorner(Y,3);AddStroke(Y,o.BorderOuter,1)
+
+local Z=Create("Frame",{
+Size=UDim2.new(1,0,0,0),Position=UDim2.new(0,0,0,24),
+BackgroundColor3=o.SectionBg,BorderSizePixel=0,
+Visible=false,Parent=al
+})
+AddCorner(Z,4);AddStroke(Z,o.BorderOuter,1)
+
+local _=Create("Frame",{
+Size=UDim2.new(1,-20,0,120),Position=UDim2.new(0,10,0,8),
+BackgroundColor3=Color3.fromHSV(ah,1,1),BorderSizePixel=0,Parent=Z
+})
+AddCorner(_,3)
+
+Create("UIGradient",{
+Color=ColorSequence.new{
+ColorSequenceKeypoint.new(0,Color3.fromRGB(255,255,255)),
+ColorSequenceKeypoint.new(1,Color3.fromRGB(255,255,255))
+},
+Transparency=NumberSequence.new{
+NumberSequenceKeypoint.new(0,0),
+NumberSequenceKeypoint.new(1,1)
+},
+Rotation=0,Parent=_
+})
+
+Create("UIGradient",{
+Color=ColorSequence.new{
+ColorSequenceKeypoint.new(0,Color3.fromRGB(0,0,0)),
+ColorSequenceKeypoint.new(1,Color3.fromRGB(0,0,0))
+},
+Transparency=NumberSequence.new{
+NumberSequenceKeypoint.new(0,1),
+NumberSequenceKeypoint.new(1,0)
+},
+Rotation=90,Parent=_
+})
+
+local am=Create("Frame",{
+Size=UDim2.new(0,8,0,8),AnchorPoint=Vector2.new(0.5,0.5),
+BackgroundColor3=Color3.fromRGB(255,255,255),BorderSizePixel=0,Parent=_
+})
+AddCorner(am,4);AddStroke(am,Color3.fromRGB(0,0,0),1)
+
+local an=Create("Frame",{
+Size=UDim2.new(1,-20,0,12),Position=UDim2.new(0,10,0,136),
+BorderSizePixel=0,Parent=Z
+})
+AddCorner(an,3)
+Create("UIGradient",{
+Color=ColorSequence.new{
+ColorSequenceKeypoint.new(0.00,Color3.fromRGB(255,0,0)),
+ColorSequenceKeypoint.new(0.17,Color3.fromRGB(255,255,0)),
+ColorSequenceKeypoint.new(0.33,Color3.fromRGB(0,255,0)),
+ColorSequenceKeypoint.new(0.50,Color3.fromRGB(0,255,255)),
+ColorSequenceKeypoint.new(0.67,Color3.fromRGB(0,0,255)),
+ColorSequenceKeypoint.new(0.83,Color3.fromRGB(255,0,255)),
+ColorSequenceKeypoint.new(1.00,Color3.fromRGB(255,0,0)),
+},
+Parent=an
+})
+local ao=Create("Frame",{
+Size=UDim2.new(0,4,1,0),AnchorPoint=Vector2.new(0.5,0),
+BackgroundColor3=Color3.fromRGB(255,255,255),BorderSizePixel=0,Parent=an
+})
+AddStroke(ao,Color3.fromRGB(0,0,0),1)
+
+local ap=Create("Frame",{
+Size=UDim2.new(1,-20,0,12),Position=UDim2.new(0,10,0,156),
+BackgroundColor3=Color3.fromRGB(100,100,100),BorderSizePixel=0,Parent=Z
+})
+AddCorner(ap,3)
+Create("UIGradient",{
+Color=ColorSequence.new{
+ColorSequenceKeypoint.new(0,Color3.fromRGB(255,255,255)),
+ColorSequenceKeypoint.new(1,Color3.fromRGB(255,255,255))
+},
+Transparency=NumberSequence.new{
+NumberSequenceKeypoint.new(0,0),
+NumberSequenceKeypoint.new(1,1)
+},
+Parent=ap
+})
+local aq=Create("Frame",{
+Size=UDim2.new(0,4,1,0),AnchorPoint=Vector2.new(0.5,0),
+BackgroundColor3=Color3.fromRGB(255,255,255),BorderSizePixel=0,Parent=ap
+})
+AddStroke(aq,Color3.fromRGB(0,0,0),1)
+
+local ar=Create("TextLabel",{
+Size=UDim2.new(1,-20,0,12),Position=UDim2.new(0,10,0,172),
+BackgroundTransparency=1,Text="Alpha: "..math.floor((1-ag)*100).."%",
+Font=q,TextSize=10,TextColor3=o.TextMuted,
+TextXAlignment=Enum.TextXAlignment.Left,Parent=Z
+})
+local function UpdateColor()
+af=Color3.fromHSV(ah,ai,aj)
+Y.BackgroundColor3=af
+Y.BackgroundTransparency=ag
+_.BackgroundColor3=Color3.fromHSV(ah,1,1)
+am.Position=UDim2.new(ai,-4,1-aj,-4)
+ao.Position=UDim2.new(ah,-2,0,0)
+aq.Position=UDim2.new(ag,-2,0,0)
+ar.Text="Alpha: "..math.floor((1-ag)*100).."%"
+if ae then ae(af,ag)end
+end
+
+local as=false
+_.InputBegan:Connect(function(at)
+if at.UserInputType==Enum.UserInputType.MouseButton1 then
+as=true
+local au=math.clamp((at.Position.X-_.AbsolutePosition.X)/_.AbsoluteSize.X,0,1)
+local av=math.clamp((at.Position.Y-_.AbsolutePosition.Y)/_.AbsoluteSize.Y,0,1)
+ai=au;aj=1-av;UpdateColor()
+end
+end)
+c.InputChanged:Connect(function(at)
+if as and at.UserInputType==Enum.UserInputType.MouseMovement then
+local au=math.clamp((at.Position.X-_.AbsolutePosition.X)/_.AbsoluteSize.X,0,1)
+local av=math.clamp((at.Position.Y-_.AbsolutePosition.Y)/_.AbsoluteSize.Y,0,1)
+ai=au;aj=1-av;UpdateColor()
+end
+end)
+c.InputEnded:Connect(function(at)
+if at.UserInputType==Enum.UserInputType.MouseButton1 then as=false end
+end)
+
+local at=false
+an.InputBegan:Connect(function(au)
+if au.UserInputType==Enum.UserInputType.MouseButton1 then
+at=true
+ah=math.clamp((au.Position.X-an.AbsolutePosition.X)/an.AbsoluteSize.X,0,1)
+UpdateColor()
+end
+end)
+c.InputChanged:Connect(function(au)
+if at and au.UserInputType==Enum.UserInputType.MouseMovement then
+ah=math.clamp((au.Position.X-an.AbsolutePosition.X)/an.AbsoluteSize.X,0,1)
+UpdateColor()
+end
+end)
+c.InputEnded:Connect(function(au)
+if au.UserInputType==Enum.UserInputType.MouseButton1 then at=false end
+end)
+
+local au=false
+ap.InputBegan:Connect(function(av)
+if av.UserInputType==Enum.UserInputType.MouseButton1 then
+au=true
+ag=math.clamp((av.Position.X-ap.AbsolutePosition.X)/ap.AbsoluteSize.X,0,1)
+UpdateColor()
+end
+end)
+c.InputChanged:Connect(function(av)
+if au and av.UserInputType==Enum.UserInputType.MouseMovement then
+ag=math.clamp((av.Position.X-ap.AbsolutePosition.X)/ap.AbsoluteSize.X,0,1)
+UpdateColor()
+end
+end)
+c.InputEnded:Connect(function(av)
+if av.UserInputType==Enum.UserInputType.MouseButton1 then au=false end
+end)
+
+Y.MouseButton1Click:Connect(function()
+ak=not ak
+Z.Visible=ak
+local av=ak and 190 or 0
+d:Create(Z,TweenInfo.new(0.2,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
+Size=UDim2.new(1,0,0,av)
+}):Play()
+d:Create(al,TweenInfo.new(0.2,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
+Size=UDim2.new(1,0,0,ak and 216 or 22)
+}):Play()
+end)
+
+ah,ai,aj=Color3.toHSV(af)
+UpdateColor()
+table.insert(G.SearchableItems,{Name=ab:lower(),Instance=al})
+return{
+Set=function(av,aw)
+af=av;ag=aw or ag
+ah,ai,aj=Color3.toHSV(af)
+UpdateColor()
+end,
+Get=function()return af,ag end
+}
+end
+return W
+end
+return O
+end
+
+A:GetPropertyChangedSignal"Text":Connect(function()
+local aa=A.Text:lower()
+for ab,ac in ipairs(G.SearchableItems)do
+ac.Instance.Visible=(aa==""or string.find(ac.Name,aa,1,true)~=nil)
+end
+end)
+
+
+
+local aa={
+["1swing"]={Reaction=0.0,Hold=0.17},["-1swing"]={Reaction=0.0,Hold=0.17},kicking=
+{Reaction=0.0,Hold=0.10},dropkicking={Reaction=0.0,Hold=0.15},throwdo=
+{Reaction=0.0,Hold=0.20},altthrowdo={Reaction=0.0,Hold=0.20},throwspeardo=
+{Reaction=0.0,Hold=0.20}
+}
+local ab={Sledgehammer=
+{Reaction=0.32,Hold=0.25},Fireaxe={Reaction=0.24,Hold=0.24},Pickaxe=
+{Reaction=0.20,Hold=0.20},["Mocny Half"]={Reaction=0.10,Hold=0.20},Longsword=
+{Reaction=0.20,Hold=0.19},Shovel={Reaction=0.14,Hold=0.16},Spear=
+{Reaction=0.17,Hold=0.17},["Tactical Spear"]={Reaction=0.23,Hold=0.18},
+["Wooden Bat"]={Reaction=0.20,Hold=0.19},["Lead pipe"]={Reaction=0.29,Hold=0.17},
+["Aluminum Bat"]={Reaction=0.20,Hold=0.17},["Mechanic's Hammer"]={Reaction=0.13,Hold=0.14},
+["Telescopic Baton"]={Reaction=0.13,Hold=0.14},Cleaver={Reaction=0.14,Hold=0.14},Machete=
+{Reaction=0.14,Hold=0.13},testMachete={Reaction=0.0,Hold=0.10},Hatchet=
+{Reaction=0.14,Hold=0.14},Karambit={Reaction=0.0,Hold=0.15},
+["Combat Knife"]={Reaction=0.15,Hold=0.15},Brick={Reaction=0.15,Hold=0.20},
+["Coated Spikes"]={Reaction=0.15,Hold=0.20},Fists={Reaction=0.0,Hold=0.16},
+["Brass Knuckles"]={Reaction=0.0,Hold=0.16},["Al-2"]={Reaction=0.10,Hold=0.20},Crossbow=
+{Reaction=0.10,Hold=0.20},["Compound Bow"]={Reaction=0.10,Hold=0.20},BlackArrow=
+{Reaction=0.10,Hold=0.20},Firecracker={Reaction=0.10,Hold=0.20},testgun=
+{Reaction=0.0,Hold=0.15}
+}
+local ac={
+ParryEnabled=false,NoShakeEnabled=false,AntiFallDamage=false,
+ParryDistance=15.0,ScanDistance=25.0,COOLDOWN=0.35,
+WeaponCooldown=0.1,UiKeybind=Enum.KeyCode.RightShift,LockOnEnabled=false,
+LockOnDistance=35,LockOnSmoothness=0.25,LockOnAimOffset=1.5,
+CameraFOV=90,EspShowFriends=false,ParryFriends=false,
+LockFriends=false,ThirdPersonRagdoll=false,
+TargetDropkickEnabled=false,DropkickRange=100,DropkickCooldown=2,
+ShowParryNotif=true,ParryReactionMult=1.0,ParryHoldMult=1.0,
+StateSettings=aa,WeaponSettings=ab,
+AutoKickEnabled=false,AutoKickDistance=3.5,AutoKickReaction=0.1,AutoKickCooldown=0.5,
+lastAutoKick=0,isAutoKicking=false,
+Binds={
+Parry=Enum.KeyCode.P,NoShake=Enum.KeyCode.O,AntiFall=Enum.KeyCode.I,
+LockOn=Enum.KeyCode.LeftAlt,TargetDropkick=Enum.KeyCode.T,
+Speed=Enum.KeyCode.Unknown,TPWalk=Enum.KeyCode.Unknown,
+Float=Enum.KeyCode.Unknown,Gravity=Enum.KeyCode.Unknown,JumpPower=Enum.KeyCode.Unknown,
+HitMarker=Enum.KeyCode.Unknown,HitChams=Enum.KeyCode.Unknown,HitParticles=Enum.KeyCode.Unknown,
+HitSound=Enum.KeyCode.Unknown,DamageIndicator=Enum.KeyCode.Unknown,
+KillEffect=Enum.KeyCode.Unknown,RagdollChams=Enum.KeyCode.Unknown,
+Crosshair=Enum.KeyCode.Unknown,Ambient=Enum.KeyCode.Unknown,
+TimeChanger=Enum.KeyCode.Unknown,NoFog=Enum.KeyCode.Unknown,
+Fullbright=Enum.KeyCode.Unknown,Skybox=Enum.KeyCode.Unknown,
+FPSBoost=Enum.KeyCode.Unknown,XRay=Enum.KeyCode.Unknown,
+SelfChams=Enum.KeyCode.Unknown,Viewmodel=Enum.KeyCode.Unknown,
+MasterESP=Enum.KeyCode.Unknown,Chams=Enum.KeyCode.Unknown,
+Skeleton=Enum.KeyCode.Unknown,Box=Enum.KeyCode.Unknown,
+Tracers=Enum.KeyCode.Unknown,BotESP=Enum.KeyCode.Unknown,
+},
+ViewmodelEnabled=false,VM_X=0.0,VM_Y=0.0,VM_Z=0.0,
+SilentAimEnabled=false,AimCircleEnabled=false,AimCircleAngles=8,AimCircleSize=120,AimFOV=200,AimPart="Head",AimVisibleCheck=true,AimColor=Color3.fromRGB(255,255,255),
+ArrowSpeedMult=1.0,
+EspMaxDist=200,
+}
+local ad={
+Enabled=false,ShowCircle=true,
+ThrowCircleSize=160,BowCircleSize=180,
+AimPart="Head",MaxDistance=600,
+VisibleCheck=true,FriendCheck=true,TargetBots=true,
+ThrowMaxDistance=1500,
+PredictMovement=true,CompensateDrop=true,
+ArrowSpeed=150,ArrowDrop=25,
+SpawnCorrect=true,SpawnCorrectLim=18,
+MicroAdjust=true,MicroRate=0.8,AdjustWindow=0.45,MicroMaxAngle=12,
+HitFallback=true,HitDelay=0.05,ArrowTimeout=2.5,
+ThrowEnabled=true,ThrowCorrectLim=25,ThrowMicroRate=1.2,ThrowTimeout=3.0,
+Debug=false,
+CircleColor=Color3.fromRGB(255,255,255),
+CircleSides=64,
+}
+local ae={}
+local af,ag=(-1)
+local ah={}
+local ai
+local function ClearTracked()
+for aj in pairs(ae)do ae[aj]=nil end
+end
+local aj={
+SkyEnabled=false,SkyStarCount=3000,SkyPreset=1,
+AtmosEnabled=false,AtmosDensity=0.3,AtmosHaze=1.5,AtmosColor=Color3.fromRGB(80,50,120),
+BloomEnabled=false,BloomIntensity=0.8,BloomSize=24,BloomThreshold=0.9,
+DofEnabled=false,DofFarIntensity=0.8,DofFocusDistance=30,DofNearIntensity=0.2,DofInFocusRadius=20,
+RaysEnabled=false,RaysIntensity=0.15,RaysSpread=1,
+CcEnabled=false,CcBrightness=0.0,CcContrast=0.2,CcSaturation=0.3,
+LightEnabled=false,LightBrightness=2.0,LightClockTime=14.5,LightFogEnd=500,LightExposure=0.0
+}
+local ak={
+EspEnabled=false,EspChams=true,EspSkeleton=true,EspBox=true,EspTracers=true,
+EspHp=true,EspStamina=true,EspDist=true,EspNames=true,EspWeapon=true,
+EspColor=Color3.fromRGB(138,43,226),SkeletonColor=Color3.fromRGB(0,150,255),
+TracerThickness=2,SkeletonThickness=2,BoxThickness=2,
+SelfChamsEnabled=false,SelfChamsColor=Color3.fromRGB(0,255,0),UITextColor=Color3.fromRGB(255,0,0)
+}
+local al={}
+local am={
+{Name="Space",Bk="rbxassetid://159454299",Dn="rbxassetid://159454296",Ft="rbxassetid://159454293",Lf="rbxassetid://159454286",Rt="rbxassetid://159454300",Up="rbxassetid://159454288"},
+{Name="Sunset",Bk="rbxassetid://1876545003",Dn="rbxassetid://1876545071",Ft="rbxassetid://1876545104",Lf="rbxassetid://1876545136",Rt="rbxassetid://1876545169",Up="rbxassetid://1876545202"},
+{Name="Night",Bk="rbxassetid://1876545136",Dn="rbxassetid://1876545169",Ft="rbxassetid://1876545202",Lf="rbxassetid://1876545003",Rt="rbxassetid://1876545071",Up="rbxassetid://1876545104"},
+{Name="Clouds",Bk="rbxassetid://1876545222",Dn="rbxassetid://1876545255",Ft="rbxassetid://1876545288",Lf="rbxassetid://1876545321",Rt="rbxassetid://1876545354",Up="rbxassetid://1876545387"},
+{Name="Red",Bk="rbxassetid://1876545390",Dn="rbxassetid://1876545423",Ft="rbxassetid://1876545456",Lf="rbxassetid://1876545489",Rt="rbxassetid://1876545522",Up="rbxassetid://1876545555"}
+}
+local an,ao,ap,aq={},{},{},{}local
+ar, as=false, 0
+local at,au,av=false,false
+local aw,H
+local I
+local J=false
+local K=Instance.new("Folder",workspace)
+K.Name="ratESP"
+local L=g:FindFirstChild"remotes"
+local M=L and L:FindFirstChild"main"
+g:FindFirstChild"models"
+
+task.spawn(function()
+local N=workspace:FindFirstChild"map"
+N=N and N:FindFirstChild"map_interact"
+N=N and N:FindFirstChild"ziplines"
+if not N then return end
+for O,P in ipairs(N:GetChildren())do
+if P:IsA"Folder"then
+for Q,R in ipairs(P:GetChildren())do
+if R.Name=="_theline"or R.Name=="_thehitbox"then
+ah[#ah+1]=R
+end
+end
+end
+end
+end)
+local N={Crossbow=
+true,["Compound Bow"]=true,Bow=true,Longbow=
+true,["Recurve Bow"]=true,["Hunting Bow"]=true,BlackArrow=
+true,Bolt=true
+}
+task.spawn(function()
+while task.wait(0.2)do
+local O=workspace.CurrentCamera
+local P=j.Character
+local Q
+if O then
+local R=O:FindFirstChild("weaponname",true)
+if R and R:IsA"StringValue"then Q=R.Value end
+end
+if not Q and P then
+local R=P:FindFirstChild("weaponname",true)
+if R and R:IsA"StringValue"then Q=R.Value end
+end
+if Q then
+Q=Q:gsub("^%s+",""):gsub("%s+$","")
+if Q=="Fists"or Q=="Unarmed"or Q==""then
+ai=nil
+elseif N[Q]then
+ai="bow"
+else
+ai="throwable"
+end
+else
+local R=(O and O:FindFirstChild("wep_model",true))or(P and P:FindFirstChild("wep_model",true))
+if R and R.Name~="Fists"and R.Name~="viewmodel"then
+ai="throwable"
+else
+ai=nil
+end
+end
+end
+end)
+local function GetWeaponInfo()return ai end
+local function GetAimPart(O)
+local P=O:FindFirstChild(ad.AimPart)
+if P and P:IsA"BasePart"then return P end
+P=O:FindFirstChild"UpperTorso"or O:FindFirstChild"Torso"or O:FindFirstChild"HumanoidRootPart"
+return(P and P:IsA"BasePart")and P or nil
+end
+local O=RaycastParams.new()
+O.FilterType=Enum.RaycastFilterType.Exclude
+O.IgnoreWater=true
+local function IsVisible(P,Q)
+if not ad.VisibleCheck then return true end
+local R={l}
+local S=j.Character
+if S then R[#R+1]=S end
+O.FilterDescendantsInstances=R
+local T=workspace:Raycast(l.CFrame.Position,Q.Position-l.CFrame.Position,O)
+return(T==nil)or T.Instance:IsDescendantOf(P.Character)
+end
+local function SolveBallistic(P,Q,R,S,T)
+local U=(Q-P).Magnitude/S
+local V=Q
+for W=1,6 do
+V=Q+R*U+Vector3.new(0,0.5*T*U*U,0)
+local X=(V-P).Magnitude/S
+if math.abs(X-U)<0.0005 then break end
+U=X
+end
+local W=V-P
+if W.Magnitude<0.01 then return nil,0,nil end
+return W.Unit,U,V
+end
+local function SolveLinear(P,Q,R,S)
+local T=Q-P
+local U=R:Dot(R)-S*S
+local V=2*T:Dot(R)
+local W=T:Dot(T)
+local X
+if math.abs(U)<1e-6 then
+X=(math.abs(V)>1e-6)and(-W/V)or(T.Magnitude/S)
+else
+local Y=V*V-4*U*W
+if Y<0 then X=T.Magnitude/S
+else
+local Z=math.sqrt(Y)
+local _,ax=(-V-Z)/(2*U),(-V+Z)/(2*U)
+X=math.min(_>0 and _ or math.huge,ax>0 and ax or math.huge)
+if X==math.huge then X=T.Magnitude/S end
+end
+end
+if X<=0 or X~=X then X=T.Magnitude/S end
+local ax=Q+R*X
+local Y=ax-P
+if Y.Magnitude<0.01 then return nil,0,nil end
+return Y.Unit,X,ax
+end
+local function ClampDirection(ax,P,Q)
+local R=math.clamp(ax:Dot(P),-1,1)
+local S=math.acos(R)
+local T=math.rad(Q)
+if S<=T then return P end
+return ax:Lerp(P,T/S).Unit
+end
+local function ResolveTarget()
+local ax=GetWeaponInfo()
+if not ax then return nil end
+local P=l.ViewportSize
+local Q=Vector2.new(P.X/2,P.Y/2)
+local R=((ax=="throwable")and(ad.ThrowCircleSize or 160)or(ad.BowCircleSize or 180))/2
+local S,T=R
+for U,V in pairs(an)do
+if V.Character and V.Humanoid and V.Humanoid.Health>0
+and not al[U.Name]
+and not(ad.FriendCheck and ap[U])then
+local W=GetAimPart(V.Character)
+if W then
+if IsVisible(V,W)then
+local X,Y=l:WorldToViewportPoint(W.Position)
+if Y then
+local Z=(Vector2.new(X.X,X.Y)-Q).Magnitude
+if Z<S then
+S=Z;T=V
+end
+end
+end
+end
+end
+end
+return T
+end
+local function GetTarget()
+local ax=tick()
+if af==ax then return ag end
+af=ax;ag=ResolveTarget()
+return ag
+end
+local function GetMainPart(ax)
+local P=ax:FindFirstChild"main"or ax:FindFirstChild"Handle"
+return(P and P:IsA"BasePart")and P or nil
+end
+local function GetVelObj(ax)
+if not ax then return nil end
+local P=ax:FindFirstChild"vel"or ax:FindFirstChild"velocity"
+if P and(P:IsA"BodyVelocity"or P:IsA"LinearVelocity")then return P end
+return ax:FindFirstChildOfClass"BodyVelocity"or ax:FindFirstChildOfClass"LinearVelocity"
+end
+local function GetVelVec(ax)return ax:IsA"BodyVelocity"and ax.Velocity or ax.VectorVelocity end
+local function SetVelVec(ax,P)if ax:IsA"BodyVelocity"then ax.Velocity=P else ax.VectorVelocity=P end end
+local ax=RaycastParams.new()
+ax.FilterType=Enum.RaycastFilterType.Exclude
+ax.IgnoreWater=true
+local P=RaycastParams.new()
+P.FilterType=Enum.RaycastFilterType.Exclude
+P.IgnoreWater=true
+local function BuildArrowFilter(Q)
+local R={j.Character,l,Q}
+for S,T in ipairs(ah)do R[#R+1]=T end
+ax.FilterDescendantsInstances=R
+end
+local function BuildThrowFilter(Q)
+local R={j.Character,l,Q,
+workspace:FindFirstChild"mapweapons",workspace:FindFirstChild"corpses",
+workspace:FindFirstChild"localarrows",workspace:FindFirstChild"localthrows",
+workspace:FindFirstChild"thrown",workspace:FindFirstChild"serverarrows"}
+for S,T in ipairs(ah)do R[#R+1]=T end
+P.FilterDescendantsInstances=R
+end
+task.spawn(function()
+local Q=workspace:WaitForChild("localarrows",60)
+if not Q then return end
+Q.ChildAdded:Connect(function(R)
+if not ad.Enabled then return end
+local S=os.clock()+1
+local T,U
+repeat
+T=R:FindFirstChild"owner"
+U=R:FindFirstChild"id"
+if T and U then break end
+b.Heartbeat:Wait()
+until os.clock()>S
+if not R.Parent then return end
+if not(T and T:IsA"ObjectValue"and T.Value==j.Character)then return end
+if not(U and U:IsA"NumberValue")then return end
+local V=GetMainPart(R)
+if not V then return end
+local W=GetVelObj(V)
+local X=os.clock()+0.5
+while not W and os.clock()<X and R.Parent do
+b.Heartbeat:Wait()
+W=GetVelObj(V)
+end
+if not W then return end
+local Y=R:FindFirstChild"speed"
+Y=Y and Y:IsA"NumberValue"and Y.Value or ad.ArrowSpeed
+local Z=R:FindFirstChild"drop"
+Z=Z and Z:IsA"NumberValue"and Z.Value or ad.ArrowDrop
+local _={
+kind="arrow",target=nil,hitFired=false,
+spawnClock=os.clock(),flightTime=1,
+spawnPos=V.CFrame.Position,
+lastDir=nil,speed=Y,drop=Z,
+}
+local ay=GetTarget()
+if ay and ay.Character then
+local az=GetAimPart(ay.Character)
+local aA=ay.Character:FindFirstChild"HumanoidRootPart"
+if az then
+local aB=(ad.PredictMovement and aA)and(aA.AssemblyLinearVelocity or Vector3.zero)or Vector3.zero
+local aC,aD=SolveBallistic(V.Position,az.Position,aB,Y,Z)
+if aC then
+_.target=ay;_.flightTime=aD
+if ad.SpawnCorrect then
+local aE=GetVelVec(W)
+local aF=aE.Magnitude>5 and aE.Unit or V.CFrame.LookVector
+local aG=aE.Magnitude>5 and aE.Magnitude or Y
+local aH=ClampDirection(aF,aC,ad.SpawnCorrectLim)
+pcall(SetVelVec,W,aH*aG)
+_.lastDir=aH
+end
+if ad.Debug then print(string.format("[SA] ARROW SHOT | t=%.2fs tgt=%s",aD,ay.Character.Name))end
+end
+end
+end
+ae[R]=_
+end)
+Q.ChildRemoved:Connect(function(ay)ae[ay]=nil end)
+end)
+task.spawn(function()
+local ay=workspace:WaitForChild("localthrows",60)
+if not ay then return end
+ay.ChildAdded:Connect(function(az)
+if not ad.Enabled or not ad.ThrowEnabled then return end
+local aA=os.clock()+1
+local aB,aC,aD
+repeat
+aB=aB or az:FindFirstChild"owner"
+aC=aC or az:FindFirstChild"id"
+aD=aD or az:FindFirstChild"velocity"
+if aB and aC and aD then break end
+b.Heartbeat:Wait()
+until os.clock()>aA
+if not az.Parent then return end
+if not(aB and aB:IsA"ObjectValue"and aB.Value==j.Character)then return end
+if not(aC and aC:IsA"NumberValue")then return end
+if not(aD and aD:IsA"Vector3Value")then return end
+local aE=GetMainPart(az)
+if not aE then return end
+local aF=os.clock()+0.3
+while os.clock()<aF and az.Parent and aE.Velocity.Magnitude<1 do
+b.Heartbeat:Wait()
+end
+local aG=aD.Value
+local aH=aG.Magnitude
+if aH<5 then return end
+local Q={
+kind="throw",target=nil,hitFired=false,
+spawnClock=os.clock(),flightTime=1,
+spawnPos=aE.CFrame.Position,
+lastDir=nil,speed=aH,velValue=aD,
+}
+local R=GetTarget()
+if R and R.Character then
+local S=GetAimPart(R.Character)
+local T=R.Character:FindFirstChild"HumanoidRootPart"
+if S then
+local U=(ad.PredictMovement and T)and(T.AssemblyLinearVelocity or Vector3.zero)or Vector3.zero
+local V,W=SolveLinear(aE.Position,S.Position,U,aH)
+if V then
+Q.target=R;Q.flightTime=W
+if ad.SpawnCorrect then
+local X=aG.Unit
+local Y=ClampDirection(X,V,ad.ThrowCorrectLim)
+local Z=Y*aH
+pcall(function()aD.Value=Z end)
+pcall(function()aE.Velocity=Z end)
+local _=GetVelObj(aE)
+if _ then pcall(SetVelVec,_,Z)end
+Q.lastDir=Y
+end
+if ad.Debug then print(string.format("[SA] THROW SHOT | t=%.2fs spd=%.0f tgt=%s",W,aH,R.Character.Name))end
+end
+end
+end
+ae[az]=Q
+end)
+ay.ChildRemoved:Connect(function(az)ae[az]=nil end)
+end)
+b:BindToRenderStep("ratSA_flight",Enum.RenderPriority.Last.Value,function(ay)
+if not ad.Enabled then return end
+for az,aA in pairs(ae)do
+if not az.Parent then ae[az]=nil;continue end
+local aB=GetMainPart(az)
+if not aB then continue end
+if az:FindFirstChild("stickweld",true)or az.Name=="hitarrow"then
+ae[az]=nil;continue
+end
+local aC=os.clock()-aA.spawnClock
+local aD=(aA.kind=="throw")and ad.ThrowTimeout or ad.ArrowTimeout
+if aC>aA.flightTime*aD+1 then
+ae[az]=nil;continue
+end
+local aE
+if aA.kind=="throw"and aA.velValue then
+aE=aA.velValue.Value
+if aE.Magnitude<1 then aE=aB.Velocity end
+else
+local aF=GetVelObj(aB)
+if not aF then continue end
+aE=GetVelVec(aF)
+end
+if aE.Magnitude<1 then continue end
+local aF=aE.Unit
+local aG=aA.target
+local aH=(aA.kind=="throw")and ad.ThrowMicroRate or ad.MicroRate
+local Q=ad.MicroMaxAngle
+if ad.MicroAdjust and aG and aG.Character and aC<ad.AdjustWindow then
+local R=GetAimPart(aG.Character)
+local S=aG.Character:FindFirstChild"HumanoidRootPart"
+if R and aG.Humanoid and aG.Humanoid.Health>0 then
+local T=(ad.PredictMovement and S)and(S.AssemblyLinearVelocity or Vector3.zero)or Vector3.zero
+local U
+if aA.kind=="throw"then
+U=SolveLinear(aB.Position,R.Position,T,aA.speed)
+else
+U=SolveBallistic(aB.Position,R.Position,T,aA.speed,aA.drop)
+end
+if U then
+local V=math.acos(math.clamp(aF:Dot(U),-1,1))
+if V>0.001 and V<math.rad(Q)then
+local W=aH*ay
+local X=aF:Lerp(U,math.min(1,W/V)).Unit
+local Y=X*aE.Magnitude
+if aA.kind=="throw"then
+pcall(function()aA.velValue.Value=Y end)
+pcall(function()aB.Velocity=Y end)
+local Z=GetVelObj(aB)
+if Z then pcall(SetVelVec,Z,Y)end
+else
+local Z=GetVelObj(aB)
+if Z then pcall(SetVelVec,Z,Y)end
+end
+aF,aE=X,Y
+end
+end
+else
+aA.target=nil
+end
+end
+aA.lastDir=aF
+if ad.HitFallback and not aA.hitFired and M and aC>ad.HitDelay then
+local R
+if aA.kind=="throw"then
+BuildThrowFilter(az)
+R=workspace:Raycast(aB.Position,aE*(ay*1.05),P)
+else
+BuildArrowFilter(az)
+local S=aB:FindFirstChild"hit"
+local T=(S and S:IsA"Attachment")and S.WorldPosition or aB.Position
+R=workspace:Raycast(T,aE*(ay*1.1),ax)
+end
+if R and R.Instance then
+local S,T=R.Instance
+while S and S~=workspace do
+T=S:FindFirstChildOfClass"Humanoid"
+if T then break end
+S=S.Parent
+end
+if T and T.Health>0 and S~=j.Character then
+local U=az:FindFirstChild"id"
+if U and U:IsA"NumberValue"then
+aA.hitFired=true
+if aA.kind=="throw"then
+pcall(function()M:FireServer("throwhit",R.Instance,U.Value,R.Position,R.Normal)end)
+if ad.Debug then print(string.format("[SA] THROW HIT %s | t=%.2fs",S.Name,aC))end
+else
+pcall(function()M:FireServer("arrowhit",R.Instance,U.Value,R.Position,aA.spawnPos)end)
+if ad.Debug then print(string.format("[SA] ARROW HIT %s | t=%.2fs",S.Name,aC))end
+end
+ae[az]=nil
+end
+end
+end
+end
+end
+end)
+
+local ay=Instance.new"ScreenGui"
+ay.Name="RatSACircleGui"
+ay.DisplayOrder=999999
+ay.IgnoreGuiInset=true
+ay.ResetOnSpawn=false
+ay.Parent=j:WaitForChild"PlayerGui"
+local az=Instance.new("Frame",ay)
+az.AnchorPoint=Vector2.new(0.5,0.5)
+az.Position=UDim2.fromScale(0.5,0.5)
+az.BackgroundTransparency=1
+az.Visible=false
+
+local aA={}
+local function RebuildFovShape()
+for aB,aC in ipairs(aA)do pcall(function()aC:Destroy()end)end
+aA={}
+local aB=math.max(3,math.min(ad.CircleSides,128))
+for aC=1,aB do
+local aD=Instance.new("Frame",az)
+aD.BorderSizePixel=0
+aD.BackgroundColor3=ad.CircleColor
+aD.BackgroundTransparency=0.3
+aD.AnchorPoint=Vector2.new(0.5,0.5)
+aD.ZIndex=5
+aA[#aA+1]=aD
+end
+end
+RebuildFovShape()
+local function UpdateFovShape()
+local aB=az.AbsoluteSize.X
+if aB<1 then return end
+local aC=aB/2
+local aD=2
+local aE=#aA
+for aF,aG in ipairs(aA)do
+local aH=(aF-1)*(math.pi*2/aE)
+local Q=aF*(math.pi*2/aE)
+local R=aC+aC*math.cos(aH)
+local S=aC+aC*math.sin(aH)
+local T=aC+aC*math.cos(Q)
+local U=aC+aC*math.sin(Q)
+local V,W=T-R,U-S
+local X=math.sqrt(V*V+W*W)
+aG.Size=UDim2.new(0,X,0,aD)
+aG.Position=UDim2.new(0,(R+T)/2,0,(S+U)/2)
+aG.Rotation=math.deg(math.atan2(W,V))
+aG.BackgroundColor3=ad.CircleColor
+end
+end
+local aB=Instance.new("TextLabel",az)
+aB.Size=UDim2.new(1,0,0,30)
+aB.Position=UDim2.new(0.5,0,1.1,0)
+aB.AnchorPoint=Vector2.new(0.5,0)
+aB.BackgroundTransparency=1
+aB.Font=Enum.Font.Code
+aB.TextSize=16
+aB.TextColor3=Color3.new(1,1,1)
+aB.TextStrokeTransparency=0.5
+aB.Text=""
+local aC=Instance.new"Highlight"
+aC.FillColor=Color3.fromRGB(255,50,50)
+aC.OutlineColor=Color3.fromRGB(255,0,0)
+aC.FillTransparency=0.5
+aC.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+aC.Adornee=nil
+pcall(function()aC.Parent=game:GetService"CoreGui"end)
+task.spawn(function()
+while task.wait(3.333333333333333E-2)do
+local aD=GetWeaponInfo()
+local aE=ad.Enabled and ad.ShowCircle and aD~=nil
+az.Visible=aE
+if aE then
+local aF=l.ViewportSize
+local aG=(aD=="throwable")and(ad.ThrowCircleSize or 160)or(ad.BowCircleSize or 180)
+aG=math.clamp(aG,20,math.min(aF.X,aF.Y)*0.95)
+az.Size=UDim2.fromOffset(aG,aG)
+UpdateFovShape()
+local aH=GetTarget()
+if aH and aH.Character then
+aC.Adornee=aH.Character
+local Q=GetAimPart(aH.Character)
+local R=Q and IsVisible(aH,Q)
+local S=R and"Visible"or"Unvisible"
+aB.Text=aH.Character.Name.." | "..S
+local T=R and Color3.fromRGB(255,50,50)or Color3.fromRGB(255,200,50)
+for U,V in ipairs(aA)do V.BackgroundColor3=T end
+aB.TextColor3=T
+else
+aC.Adornee=nil
+aB.Text=""
+for Q,R in ipairs(aA)do R.BackgroundColor3=ad.CircleColor end
+end
+else
+aC.Adornee=nil
+aB.Text=""
+end
+end
+end)
+
+I={
+Brightness=e.Brightness,ClockTime=e.ClockTime,
+FogEnd=e.FogEnd,FogStart=e.FogStart,
+ExposureCompensation=e.ExposureCompensation,
+Ambient=e.Ambient,OutdoorAmbient=e.OutdoorAmbient
+}
+
+local aD=Instance.new"ScreenGui"
+aD.Name="ratNotify";aD.ResetOnSpawn=false;aD.DisplayOrder=999
+aD.Parent=j:WaitForChild"PlayerGui"
+local aE=Instance.new("Frame",aD)
+aE.Size=UDim2.new(0,350,1,-40);aE.Position=UDim2.new(1,-360,0,40)
+aE.BackgroundTransparency=1
+local aF=Instance.new("UIListLayout",aE)
+aF.VerticalAlignment=Enum.VerticalAlignment.Top
+aF.SortOrder=Enum.SortOrder.LayoutOrder
+local function ShowNotification(aG)
+local aH=Instance.new("Frame",aE)
+aH.Size=UDim2.new(1,0,0,22);aH.BackgroundColor3=Color3.fromRGB(10,10,10)
+aH.BackgroundTransparency=0.2;aH.BorderSizePixel=0
+local Q=Instance.new("Frame",aH)
+Q.Size=UDim2.new(1,0,0,2);Q.Position=UDim2.new(0,0,1,-2)
+Q.BackgroundColor3=Color3.fromRGB(200,30,30);Q.BorderSizePixel=0
+local R=Instance.new("TextLabel",aH)
+R.Size=UDim2.new(1,-10,1,0);R.Position=UDim2.new(0,5,0,0)
+R.BackgroundTransparency=1;R.Text=aG;R.TextColor3=Color3.fromRGB(200,200,200)
+R.Font=Enum.Font.Code;R.TextSize=12;R.TextXAlignment=Enum.TextXAlignment.Center
+task.spawn(function()
+task.wait(2)
+d:Create(aH,TweenInfo.new(0.5),{BackgroundTransparency=1}):Play()
+d:Create(R,TweenInfo.new(0.5),{TextTransparency=1}):Play()
+d:Create(Q,TweenInfo.new(0.5),{BackgroundTransparency=1}):Play()
+task.wait(0.5)
+aH:Destroy()
+end)
+end
+local aG="https://discord.gg/JwKy9mv2D"
+local function OpenDiscord()
+local aH=false
+if openurl then aH=pcall(openurl,aG)end
+if not aH and open_url then aH=pcall(open_url,aG)end
+if not aH then
+if setclipboard then
+setclipboard(aG)
+ShowNotification"DISCORD INVITE COPIED!"
+else
+ShowNotification("DISCORD: "..aG)
+end
+end
+end
+local function clickPress()
+if mouse2press then pcall(mouse2press)
+else pcall(function()
+local aH=workspace.CurrentCamera.ViewportSize
+h:SendMouseButtonEvent(aH.X/2,aH.Y/2,2,true,game,1)
+end)end
+end
+local function clickRelease()
+if mouse2release then pcall(mouse2release)
+else pcall(function()
+local aH=workspace.CurrentCamera.ViewportSize
+h:SendMouseButtonEvent(aH.X/2,aH.Y/2,2,false,game,1)
+end)end
+end
+j.CharacterRemoving:Connect(function()
+ar=false;as=0;pcall(clickRelease)
+ClearTracked()
+end)
+local aH,Q,R,S=false
+local T,U,V=0,-0.15,12
+local function ResetTransparency(W)
+for X,Y in ipairs(W:GetDescendants())do
+if Y:IsA"BasePart"or Y:IsA"Decal"then Y.LocalTransparencyModifier=0 end
+end
+end
+local function OnRagdollInputChanged(W)
+if W.UserInputType==Enum.UserInputType.MouseMovement then
+T-=W.Delta.X*0.003
+U=math.clamp(U-W.Delta.Y*0.003,-1.2,1.2)
+elseif W.UserInputType==Enum.UserInputType.MouseWheel then
+V=math.clamp(V-W.Position.Z*2,5,20)
+end
+end
+local function UpdateRagdollCamera(W)
+local X=(W==true or W==1)
+aH=X and ac.ThirdPersonRagdoll
+local Y=j.Character
+if not Y then return end
+local Z=Y:FindFirstChildOfClass"Humanoid"
+local _=Y:FindFirstChild"Head"
+if Q then Q:Disconnect();Q=nil end
+if R then R:Disconnect();R=nil end
+if aH then
+pcall(function()j.CameraMode=Enum.CameraMode.Classic end)
+l.CameraType=Enum.CameraType.Scriptable
+c.MouseBehavior=Enum.MouseBehavior.LockCenter
+c.MouseIconEnabled=false
+R=c.InputChanged:Connect(OnRagdollInputChanged)
+Q=b.RenderStepped:Connect(function()
+ResetTransparency(Y)
+if _ and _.Parent then
+local aI=CFrame.Angles(0,T,0)*CFrame.Angles(U,0,0)
+local aJ=_.Position+aI:VectorToWorldSpace(Vector3.new(0,0,V))
+l.CFrame=CFrame.new(aJ,_.Position)
+end
+end)
+else
+pcall(function()j.CameraMode=Enum.CameraMode.LockFirstPerson end)
+l.CameraType=Enum.CameraType.Custom
+if Z then l.CameraSubject=Z end
+c.MouseBehavior=Enum.MouseBehavior.Default
+c.MouseIconEnabled=true
+end
+end
+local function HookRagdoll(aI)
+local aJ=j:WaitForChild("stats",5)
+if not aJ then return end
+local W=aJ:WaitForChild("ragdolled",5)
+if not W then return end
+local X=aI:WaitForChild("Humanoid",5)
+if X then X.Died:Connect(function()W.Value=true end)end
+if S then S:Disconnect()end
+S=W.Changed:Connect(UpdateRagdollCamera)
+UpdateRagdollCamera(W.Value)
+end
+local function getDistSq(aI,aJ)local W=aI.Position-aJ.Position;return W.X*W.X+W.Y*W.Y+W.Z*W.Z end
+
+
+
+
+
+
+
+
+
+local function GetPlayerWeapon(aI)
+local aJ=an[aI]
+if aJ and aJ.Character then
+local W=aJ.Character:FindFirstChild"wep_model"
+if W then
+local X=W:FindFirstChild"weaponname"
+if X and X:IsA"StringValue"and X.Value~=""then return X.Value end
+end
+end
+return"Fists"
+end
+local function UpdateSelfChams()
+local aI=j.Character
+if not aI then
+if H then H:Destroy();H=nil end
+return
+end
+if ak.SelfChamsEnabled then
+if not H or H.Parent~=aI then
+if H then H:Destroy()end
+H=Instance.new("Highlight",aI)
+H.Name="ratSelfChams"
+H.FillTransparency=0.5
+H.OutlineTransparency=0
+H.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+H.Adornee=aI
+end
+H.FillColor=ak.SelfChamsColor
+H.OutlineColor=ak.SelfChamsColor
+else
+if H then H:Destroy();H=nil end
+end
+end
+local function pressWithTimer(aI,aJ)
+as=as+1
+local W=as
+if not ar then
+clickPress();ar=true
+if ac.ShowParryNotif then ShowNotification("PARRY: "..tostring(aJ))end
+end
+task.spawn(function()
+task.wait(aI)
+if W~=as then return end
+clickRelease();ar=false
+end)
+end
+local aI={["1swing"]=0.03,["-1swing"]=0.03,kicking=0.1,dropkicking=0.1,throwdo=0.1,altthrowdo=0.1,throwspeardo=0.1}
+local function CheckFriendStatus(aJ)
+if aJ==j then return end
+ap[aJ]=false
+task.spawn(function()
+local W,X=pcall(function()return aJ:IsFriendsWith(j.UserId)end)
+if W then ap[aJ]=X end
+end)
+end
+local function DestroyEspStorage(aJ)
+pcall(function()
+if aJ.Chams then aJ.Chams:Destroy()end
+if aJ.gui then for W,X in pairs(aJ.gui)do X:Destroy()end end
+end)
+end
+local function SetupPlayerCache(aJ)
+if aJ==j then return end
+an[aJ]={Character=nil,Humanoid=nil,Head=nil,HRP=nil,Stats=nil,AnimState=nil,Stamina=nil}
+task.spawn(function()
+local W=aJ:WaitForChild("stats",10)
+if W and an[aJ]then
+an[aJ].Stats=W
+an[aJ].AnimState=W:WaitForChild("animstate",5)
+an[aJ].Stamina=W:WaitForChild("stamina",5)
+end
+end)
+local function UpdateChar(W)
+if not an[aJ]then return end
+local X=an[aJ];X.Character=W
+task.spawn(function()
+local Y=W:WaitForChild("Humanoid",5)
+local Z=W:WaitForChild("Head",5)
+local _=W:WaitForChild("HumanoidRootPart",5)
+if an[aJ]then
+X.Humanoid=Y;X.Head=Z;X.HRP=_
+local aK=W:FindFirstChild("stamina",true)
+if aK then X.Stamina=aK end
+end
+end)
+end
+if aJ.Character then UpdateChar(aJ.Character)end
+aJ.CharacterAdded:Connect(UpdateChar)
+aJ.CharacterRemoving:Connect(function()
+if an[aJ]then an[aJ].Character=nil;an[aJ].Humanoid=nil;an[aJ].Head=nil;an[aJ].HRP=nil end
+if ao[aJ]then
+if ao[aJ].gui then for aK,W in pairs(ao[aJ].gui)do W.Visible=false end end
+if ao[aJ].Chams then ao[aJ].Chams.Adornee=nil end
+end
+end)
+end
+for aJ,aK in ipairs(a:GetPlayers())do SetupPlayerCache(aK);CheckFriendStatus(aK)end
+a.PlayerAdded:Connect(function(aJ)SetupPlayerCache(aJ);CheckFriendStatus(aJ)end)
+a.PlayerRemoving:Connect(function(aJ)
+an[aJ]=nil;ap[aJ]=nil;aq[aJ]=nil
+if ao[aJ]then DestroyEspStorage(ao[aJ]);ao[aJ]=nil end
+if av==aJ then av=nil end
+end)
+local function GetClosestTarget(aJ)
+local aK;local W=aJ*aJ
+local X=j.Character and j.Character:FindFirstChild"HumanoidRootPart"
+if not X then return nil end
+for Y,Z in pairs(an)do
+if Z.HRP and Z.Humanoid and Z.Humanoid.Health>0 and not al[Y.Name]then
+if not(ap[Y]and not ac.LockFriends)then
+local _=getDistSq(X,Z.HRP)
+if _<W then W=_;aK=Y end
+end
+end
+end
+return aK
+end
+j.CharacterAdded:Connect(function(aJ)
+ar=false;as=0;av=nil;at=false;clickRelease()
+H=nil;au=false;ac.isAutoKicking=false
+ClearTracked()
+task.wait(0.5);UpdateSelfChams();task.wait(0.2);HookRagdoll(aJ)
+end)
+task.spawn(function()if j.Character then task.wait(0.5);HookRagdoll(j.Character)end end)
+b.PreSimulation:Connect(function()
+local aJ=j.Character
+if not aJ then return end
+local aK=aJ:FindFirstChild"HumanoidRootPart"
+if not aK then return end
+local W=aJ:FindFirstChildOfClass"Humanoid"
+if ac.AutoKickEnabled and not ac.isAutoKicking and W and W.Health>0 then
+if tick()-ac.lastAutoKick>ac.AutoKickCooldown then
+for X,Y in pairs(an)do
+if Y.Character and Y.HRP and Y.AnimState and Y.Humanoid and Y.Humanoid.Health>0 and not al[X.Name]then
+local Z=Y.AnimState.Value
+if(Z=="blocking"or Z=="blocked")then
+if getDistSq(aK,Y.HRP)<=(ac.AutoKickDistance^2)then
+ac.isAutoKicking=true;ac.lastAutoKick=tick()
+task.spawn(function()
+task.wait(ac.AutoKickReaction)
+if Y.HRP and getDistSq(aK,Y.HRP)<=(ac.AutoKickDistance^2)then
+h:SendKeyEvent(true,Enum.KeyCode.Z,false,game)
+task.wait(0.05)
+h:SendKeyEvent(false,Enum.KeyCode.Z,false,game)
+ShowNotification("AUTO-KICK: "..X.Name)
+end
+ac.isAutoKicking=false
+end)
+break
+end
+end
+end
+end
+end
+end
+if not ac.ParryEnabled then return end
+for X,Y in pairs(an)do
+if not Y.AnimState or not Y.AnimState.Parent then
+Y.Stats=X:FindFirstChild"stats"
+if Y.Stats then Y.AnimState=Y.Stats:FindFirstChild"animstate"end
+end
+if Y.Character and Y.HRP and Y.Humanoid and Y.Humanoid.Health>0 and Y.AnimState and not al[X.Name]then
+local Z=ap[X]or false
+if not(Z and not ac.ParryFriends)then
+local _=Y.AnimState.Value
+local aL=(_=="1windupswing"or _=="-1windupswing")
+local aM=ac.StateSettings[_]
+if aM or aL then
+local aN=getDistSq(aK,Y.HRP)
+local aO=(_=="throwdo"and aN<=ac.ScanDistance^2)or(_~="throwdo"and aN<=ac.ParryDistance^2)
+if aO then
+local aP=aq[X]or 0
+local aQ=aI[_]or ac.WeaponCooldown
+local aR,aS
+if aL then aR=GetPlayerWeapon(X);aS=ac.WeaponSettings[aR]end
+if tick()-aP<aQ then continue end
+local aT,aU
+if aL then
+if aS then aT=aS.Reaction;aU=aS.Hold
+else aT=0.0;aU=0.25 end
+else aT=aM.Reaction;aU=aM.Hold end
+aT=aT*ac.ParryReactionMult
+aU=aU*ac.ParryHoldMult
+aq[X]=tick()
+if aT<=0.001 then pressWithTimer(aU,_)
+else
+task.spawn(function()
+task.wait(aT)
+if Y.HRP and getDistSq(aK,Y.HRP)<=ac.ParryDistance^2 then
+pressWithTimer(aU,_)
+end
+end)
+end
+break
+end
+end
+end
+end
+end
+end)
+local function BuildRangeIndicator()
+local aJ=Instance.new"Part"
+aJ.Name="RatRangeCircle";aJ.Shape=Enum.PartType.Cylinder
+aJ.Material=Enum.Material.SmoothPlastic;aJ.Color=Color3.fromRGB(255,255,255)
+aJ.Transparency=1;aJ.Anchored=true;aJ.CanCollide=false
+aJ.CanQuery=false;aJ.CanTouch=false;aJ.Parent=workspace
+local aK=Instance.new("SurfaceGui",aJ)
+aK.Face=Enum.NormalId.Right;aK.SizingMode=Enum.SurfaceGuiSizingMode.PixelsPerStud;aK.PixelsPerStud=50
+local aL=Instance.new("Frame",aK)
+aL.Size=UDim2.new(1,0,1,0);aL.BackgroundTransparency=1
+for aM=1,8 do
+local aN=math.rad(aM*45);local aO=math.rad((aM+1)*45)
+local aP=0.5+0.48*math.cos(aN);local aQ=0.5+0.48*math.sin(aN)
+local aR=0.5+0.48*math.cos(aO);local aS=0.5+0.48*math.sin(aO)
+local aT=aR-aP;local aU=aS-aQ
+local W=math.sqrt(aT*aT+aU*aU);local X=math.deg(math.atan2(aU,aT))
+local Y=Instance.new("Frame",aL)
+Y.Size=UDim2.new(W,0,0,4);Y.Position=UDim2.new((aP+aR)/2,0,(aQ+aS)/2,0)
+Y.AnchorPoint=Vector2.new(0.5,0.5);Y.Rotation=X
+Y.BackgroundColor3=Color3.fromRGB(255,0,0);Y.BorderSizePixel=0
+end
+aJ.Size=Vector3.new(0.1,ac.DropkickRange*2,ac.DropkickRange*2)
+return aJ
+end
+local function UpdateRangeCircle()
+if not ac.TargetDropkickEnabled then
+if aw then aw:Destroy();aw=nil end
+return
+end
+local aJ=j.Character
+if not aJ then return end
+local aK=aJ:FindFirstChild"HumanoidRootPart"
+if not aK then return end
+if not aw then aw=BuildRangeIndicator()end
+aw.CFrame=CFrame.new(aK.Position-Vector3.new(0,3,0))*CFrame.Angles(0,0,math.rad(90))
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local aJ={
+HitMarker=false,HitChams=false,HitChamsDuration=0.8,
+HitParticles=false,HitSound=false,HitSoundId="160432334",HitSoundVolume=2,
+DamageIndicator=false,KillEffect=false,RagdollChams=false,
+Ambient=false,AmbientColor=Color3.fromRGB(120,90,200),
+TimeChanger=false,ClockTime=14,
+NoFog=false,Fullbright=false,
+Skybox=false,SkyboxPreset=1,
+FPSBoost=false,XRay=false,XRayTransparency=0.6,
+Crosshair=false,CrosshairSize=8,CrosshairGap=4,
+CrosshairColor=Color3.fromRGB(255,0,0),
+KillSound=false,
+KillSoundId="rbxassetid://160432334",
+KillSoundVolume=2,
+AspectRatioEnabled=false,AspectRatioX=0.78,AspectRatioY=1.0,
+}
+local aK={
+["АДИН СВИНЬЯ"]="rbxassetid://113381374274879",
+["КАБАН ХРЮКАЙ"]="rbxassetid://72511321883992",Rust=
+"rbxassetid://5043539486",CODE200=
+"rbxassetid://98545664405431",Minecraft=
+"rbxassetid://7151570575",Neverlose=
+"rbxassetid://6607204501",Gamesense=
+"rbxassetid://5633695679",Bonk=
+"rbxassetid://3765689841",Bat=
+"rbxassetid://3333907347",
+["Laser Beam"]="rbxassetid://130791043",Fatality=
+"rbxassetid://6607142036",Bow=
+"rbxassetid://93158957747276",koch=
+"rbxassetid://126832876895392",golda=
+"rbxassetid://72129857868180",agpa1=
+"rbxassetid://136193374775854",agpa2=
+"rbxassetid://104673402060812",
+["css headshot"]="rbxassetid://135289543751528",
+["AR2 Head"]="rbxassetid://2062016772",
+["AR2 Body"]="rbxassetid://2062015952",
+["AR2 Limb"]="rbxassetid://6659353525",
+["BB HitM"]="rbxassetid://4645745735",
+["BB Kill"]="rbxassetid://2636743632",
+["PD Head"]="rbxassetid://4585351098",
+["PD Body"]="rbxassetid://4585364605",Baimware=
+"rbxassetid://3124331820",Steve=
+"rbxassetid://4965083997",Skeet=
+"rbxassetid://4753603610",Body=
+"rbxassetid://3213738472",Ding=
+"rbxassetid://7149516994",Mario=
+"rbxassetid://2815207981",
+["Mario 2"]="rbxassetid://5709456554",
+["Among Us"]="rbxassetid://5700183626",Button=
+"rbxassetid://12221967",Oof=
+"rbxassetid://4792539171",Osu=
+"rbxassetid://7149919358",
+["Osu Combobreak"]="rbxassetid://3547118594",Bambi=
+"rbxassetid://8437203821",Click=
+"rbxassetid://8053704437",Snow=
+"rbxassetid://6455527632",Stone=
+"rbxassetid://3581383408",Splat=
+"rbxassetid://12222152",Bell=
+"rbxassetid://6534947240",Slime=
+"rbxassetid://6916371803",Saber=
+"rbxassetid://8415678813",Bubble=
+"rbxassetid://6534947588",Pick=
+"rbxassetid://1347140027",Pop=
+"rbxassetid://198598793",EmptyGun=
+"rbxassetid://203691822",Bamboo=
+"rbxassetid://3769434519",Stomp=
+"rbxassetid://200632875",Bag=
+"rbxassetid://364942410",HitMarker=
+"rbxassetid://8543972310",LaserSlash=
+"rbxassetid://199145497",RailGunF=
+"rbxassetid://199145534",Bruh=
+"rbxassetid://4275842574",Crit=
+"rbxassetid://296102734",Clink=
+"rbxassetid://711751971",CoD=
+"rbxassetid://160432334",
+["Windows XP Error"]="rbxassetid://160715357",
+["Windows XP Ding"]="rbxassetid://489390072",
+["HL Med Kit"]="rbxassetid://4720445506",
+["HL Door"]="rbxassetid://4996094887",
+["HL Crowbar"]="rbxassetid://546410481",
+["HL Revolver"]="rbxassetid://1678424590",
+["HL Elevator"]="rbxassetid://237877850",
+["TF2 HitSound"]="rbxassetid://3455144981",
+["TF2 Squasher"]="rbxassetid://3466981613",
+["TF2 Retro"]="rbxassetid://3466984142",
+["TF2 Space"]="rbxassetid://3466982899",
+["TF2 Vortex"]="rbxassetid://3466980212",
+["TF2 Beepo"]="rbxassetid://3466987025",
+["TF2 Bat"]="rbxassetid://3333907347",
+["TF2 Pow"]="rbxassetid://679798995",
+["TF2 You Suck"]="rbxassetid://1058417264",
+["Quake Hitsound"]="rbxassetid://4868633804",Fart=
+"rbxassetid://131314452",Fart2=
+"rbxassetid://6367774932",FortniteGuns=
+"rbxassetid://3008769599",Crickets=
+"rbxassetid://2101148",ScreamingKid=
+"rbxassetid://5980352978",BitchBot=
+"rbxassetid://5709456554",
+["BitchBot Head"]="rbxassetid://5043539486",
+["BitchBot Body"]="rbxassetid://3744371342",
+["Minecraft Experience"]="rbxassetid://1053296915",BameWare=
+"rbxassetid://7898991882",
+["Fatality MKX"]="rbxassetid://6721975770",
+["Fatality Original"]="rbxassetid://158012252",
+["Doublekill 1"]="rbxassetid://1950547222",
+["Doublekill 2"]="rbxassetid://130819307",
+["Killing Spree 1"]="rbxassetid://723054723",
+["Killing Spree 2"]="rbxassetid://937898383",
+["Sit Dog"]="rbxassetid://7349055654",Csgo=
+"rbxassetid://7269900245",Bop=
+"rbxassetid://8829676038",
+["Grenade Hit"]="rbxassetid://5684745272",KillTrocity=
+"rbxassetid://6818544945",
+["Double Kill"]="rbxassetid://6818527307",
+["Triple kill"]="rbxassetid://6818526855",
+["Over Kill"]="rbxassetid://6818526995",
+["Kill Tacular"]="rbxassetid://6818527070",
+["Kill Imanjaro"]="rbxassetid://6818527258",
+["Kill Tastrophe"]="rbxassetid://6818526916",
+["Kill Pocalypse"]="rbxassetid://6818527144",
+["Kill Ionaire"]="rbxassetid://6818527200",
+["Killing Spree"]="rbxassetid://6822465178",
+["Killing Frenzy"]="rbxassetid://6822465319",
+["Carrier Kill"]="rbxassetid://7139067012",
+["Clutch Kill"]="rbxassetid://7379106527",
+["Taco Bell"]="rbxassetid://5689199277",Kombat=
+"rbxassetid://8527433497",Headshot=
+"rbxassetid://8418469749",Elevator=
+"rbxassetid://8322227967",
+}
+
+local aL={}
+for aM,aN in pairs(aK)do
+table.insert(aL,aM)
+end
+table.sort(aL)
+local aM={
+Marker=Color3.fromRGB(255,255,255),
+Chams=Color3.fromRGB(255,50,50),
+Particles=Color3.fromRGB(0,255,180),
+Damage=Color3.fromRGB(255,70,70),
+Kill=Color3.fromRGB(255,50,100),
+Ragdoll=Color3.fromRGB(150,0,255),
+Crosshair=Color3.fromRGB(255,0,0),
+}
+local aN=Instance.new"ScreenGui"
+aN.Name="ratHitFX";aN.ResetOnSpawn=false;aN.IgnoreGuiInset=true
+aN.DisplayOrder=998;aN.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+aN.Parent=j:WaitForChild"PlayerGui"
+local aO={}
+for aP=1,4 do
+local aQ=Instance.new"Frame";aQ.BorderSizePixel=0
+aQ.BackgroundColor3=aM.Crosshair;aQ.ZIndex=7;aQ.Parent=aN
+aO[aP]=aQ
+end
+local function UpdateCrosshair()
+local aP=aJ.Crosshair
+for aQ,aR in ipairs(aO)do aR.Visible=aP end
+if not aP then return end
+local aQ,aR=aJ.CrosshairSize,aJ.CrosshairGap
+aO[1].Size=UDim2.new(0,2,0,aQ)
+aO[1].Position=UDim2.new(0.5,-1,0.5,-(aR+aQ))
+aO[2].Size=UDim2.new(0,2,0,aQ)
+aO[2].Position=UDim2.new(0.5,-1,0.5,aR)
+aO[3].Size=UDim2.new(0,aQ,0,2)
+aO[3].Position=UDim2.new(0.5,-(aR+aQ),0.5,-1)
+aO[4].Size=UDim2.new(0,aQ,0,2)
+aO[4].Position=UDim2.new(0.5,aR,0.5,-1)
+for aS,aT in ipairs(aO)do aT.BackgroundColor3=aJ.CrosshairColor end
+end
+local aP=setmetatable({},{__mode="k"})
+local aQ=0
+local aR={
+["1swing"]="melee",["-1swing"]="melee",kicking=
+"kick",dropkicking="dropkick",throwdo=
+"throw",altthrowdo="throw",throwspeardo="throw",
+}
+local function CollectCandidates()
+local aS={}
+for aT,aU in ipairs(a:GetPlayers())do
+if aU~=j and aU.Character then aS[#aS+1]=aU.Character end
+end
+local aT=workspace:FindFirstChild"bots"
+if aT then
+for aU,W in ipairs(aT:GetChildren())do
+if W:IsA"Model"then aS[#aS+1]=W end
+end
+end
+return aS
+end
+local function GetLastHitBy(aS)
+local aT=aS:FindFirstChild("lasthitby",true)
+if not aT then
+local aU=a:GetPlayerFromCharacter(aS)
+if aU then aT=aU:FindFirstChild("lasthitby",true)end
+end
+return aT
+end
+local function SnapshotCone(aS,aT,aU)
+local W=j.Character
+local X=W and W:FindFirstChild"HumanoidRootPart"
+if not X then return end
+local Y=X.CFrame.LookVector
+local Z=tick()
+for _,aV in ipairs(CollectCandidates())do
+local aW=aV:FindFirstChild"HumanoidRootPart"or aV:FindFirstChild"Torso"
+local aX=aV:FindFirstChildOfClass"Humanoid"
+if aW and aX and aX.Health>0 then
+local aY=aW.Position-X.Position
+local aZ=aY.Magnitude
+if aZ<=aS and aY.Unit:Dot(Y)>=aT then
+aP[aV]={t=Z,w=aU}
+end
+end
+end
+end
+local function SnapshotRay(aS)
+local aT=j.Character
+local aU=RaycastParams.new()
+aU.FilterType=Enum.RaycastFilterType.Exclude
+aU.FilterDescendantsInstances={aT,l}
+local aV=workspace:Raycast(l.CFrame.Position,l.CFrame.LookVector*400,aU)
+if aV and aV.Instance then
+local aW=aV.Instance:FindFirstAncestorOfClass"Model"
+if aW and aW:FindFirstChildOfClass"Humanoid"then
+aP[aW]={t=tick(),w=aS}
+end
+end
+end
+local function OnSwingState(aS)
+local aT=aR[aS]
+if not aT then return end
+if aT=="melee"then SnapshotCone(14,0.45,1.2)
+elseif aT=="kick"then SnapshotCone(12,0.5,1.2)
+elseif aT=="dropkick"then SnapshotCone(30,0.6,1.5)
+elseif aT=="throw"then SnapshotRay(3.0)
+end
+end
+task.spawn(function()
+local aS=j:WaitForChild("stats",30)
+if not aS then return end
+local aT=aS:WaitForChild("animstate",30)
+if not aT then return end
+local aU=aT.Value
+aT:GetPropertyChangedSignal"Value":Connect(function()
+local aV=aT.Value
+if aV~=aU then aU=aV;OnSwingState(aV)end
+end)
+end)
+c.InputBegan:Connect(function(aS,aT)
+if aT then return end
+if aS.UserInputType==Enum.UserInputType.MouseButton1 then aQ=tick()end
+end)
+local function IsMyDamage(aS)
+if not aS then return false end
+local aT=GetLastHitBy(aS)
+if aT and aT:IsA"ObjectValue"then
+if aT.Value==j.Character or aT.Value==j then return true end
+end
+local aU=aP[aS]
+if aU and(tick()-aU.t)<=aU.w then return true end
+if(tick()-aQ)<=0.35 then
+local aV=j.Character
+local aW=aV and aV:FindFirstChild"HumanoidRootPart"
+if aW then
+local aX=aS:FindFirstChild"HumanoidRootPart"or aS:FindFirstChild"Torso"
+if aX then
+local aY=aX.Position-aW.Position
+if aY.Magnitude<=14 and aY.Unit:Dot(aW.CFrame.LookVector)>=0.45 then return true end
+end
+end
+end
+return false
+end
+local function ShowHitMarker()
+local aS=Instance.new"Frame"
+aS.Size=UDim2.new(0,28,0,28);aS.Position=UDim2.new(0.5,-14,0.5,-14)
+aS.BackgroundTransparency=1;aS.ZIndex=8;aS.Parent=aN
+for aT,aU in ipairs{45,-45}do
+local aV=Instance.new"Frame"
+aV.Size=UDim2.new(0,16,0,2);aV.Position=UDim2.new(0.5,-8,0.5,-1)
+aV.Rotation=aU;aV.BorderSizePixel=0
+aV.BackgroundColor3=aM.Marker;aV.ZIndex=8;aV.Parent=aS
+d:Create(aV,TweenInfo.new(0.35),{BackgroundTransparency=1}):Play()
+end
+task.delay(0.36,function()if aS and aS.Parent then aS:Destroy()end end)
+end
+local function ApplyHitChams(aS,aT,aU)
+if not aS or not aS.Parent then return end
+local aV=aS:FindFirstChild"ratHitChams"
+if aV then aV:Destroy()end
+local aW=Instance.new"Highlight"
+aW.Name="ratHitChams";aW.Adornee=aS
+aW.FillColor=aT;aW.OutlineColor=aT
+aW.FillTransparency=0.25;aW.OutlineTransparency=1
+aW.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop;aW.Parent=aS
+local aX=d:Create(aW,TweenInfo.new(aU,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{FillTransparency=1})
+aX:Play()
+aX.Completed:Connect(function()if aW and aW.Parent then aW:Destroy()end end)
+end
+local function SpawnHitParticles(aS)
+local aT=l.CFrame.Position-aS
+if aT.Magnitude<0.05 then return end
+local aU=aS+aT.Unit*1.2
+local aV=Instance.new"Part"
+aV.Anchored=true;aV.CanCollide=false;aV.CanQuery=false
+aV.Transparency=1;aV.Size=Vector3.new(0.1,0.1,0.1)
+aV.Position=aU;aV.Parent=workspace
+local aW=Instance.new"ParticleEmitter"
+aW.Color=ColorSequence.new(aM.Particles)
+aW.Size=NumberSequence.new{NumberSequenceKeypoint.new(0.0,0.4),NumberSequenceKeypoint.new(0.5,0.6),NumberSequenceKeypoint.new(1.0,0.0)}
+aW.Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0.0,0.0),NumberSequenceKeypoint.new(1.0,1.0)}
+aW.Lifetime=NumberRange.new(0.3,0.6);aW.Speed=NumberRange.new(8,14)
+aW.SpreadAngle=Vector2.new(180,180);aW.Rate=0
+aW.LightEmission=1;aW.LightInfluence=0
+aW.Acceleration=Vector3.new(0,-20,0);aW.Parent=aV
+aW:Emit(12)
+task.delay(0.8,function()if aV and aV.Parent then aV:Destroy()end end)
+for aX=1,6 do
+local aY=Instance.new"Part"
+aY.Size=Vector3.new(0.3,0.3,0.3);aY.Shape=Enum.PartType.Ball
+aY.CFrame=CFrame.new(aU)*CFrame.Angles(math.random()*6,math.random()*6,math.random()*6)
+aY.Anchored=true;aY.CanCollide=false;aY.CanQuery=false
+aY.Material=Enum.Material.Neon;aY.Color=aM.Particles;aY.Transparency=0
+aY.Parent=workspace
+local aZ=Vector3.new(math.random(-100,100),math.random(20,120),math.random(-100,100)).Unit
+local W=d:Create(aY,TweenInfo.new(0.6,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
+Position=aU+aZ*math.random(4,8),
+Size=Vector3.new(0.05,0.05,0.05),Transparency=1,
+})
+W:Play()
+W.Completed:Connect(function()if aY and aY.Parent then aY:Destroy()end end)
+end
+end
+local function PlayHitSound()
+local aS=tostring(aJ.HitSoundId)
+if not aS:find"rbxassetid"then aS="rbxassetid://"..aS end
+local aT=Instance.new"Sound"
+aT.SoundId=aS;aT.Volume=aJ.HitSoundVolume;aT.Parent=l;aT:Play()
+task.delay(3,function()if aT and aT.Parent then aT:Destroy()end end)
+end
+
+local aS=0
+local function PlayKillSound(aT)
+if not aT and not aJ.KillSound then return end
+local aU=tostring(aJ.KillSoundId)
+if not(aU:find("rbxasset://",1,true)or aU:find("rbxassetid://",1,true))then
+aU="rbxassetid://"..aU
+end
+local aV=Instance.new"Sound"
+aV.SoundId=aU
+aV.Volume=aJ.KillSoundVolume or 2
+aV.Parent=l
+aV:Play()
+task.delay(6,function()if aV and aV.Parent then aV:Destroy()end end)
+end
+local function FireKillSound()
+local aT=tick()
+if aT-aS<0.5 then return end
+aS=aT
+PlayKillSound(false)
+end
+
+local aT
+do
+local aU=g:FindFirstChild"remotes"
+aT=aU and aU:FindFirstChild"main"
+end
+if aT then
+aT.OnClientEvent:Connect(function(aU,aV,aW,aX)
+if typeof(aU)~="string"then return end
+if aU~="killbubble"then return end
+if typeof(aV)=="string"and aV==j.Name then
+FireKillSound()
+end
+end)
+end
+local function ShowDamage(aU,aV)
+local aW,aX=l:WorldToViewportPoint(aU+Vector3.new(0,2.5,0))
+if not aX then return end
+local aY=Instance.new"TextLabel"
+aY.Size=UDim2.new(0,100,0,28)
+aY.Position=UDim2.new(0,aW.X-50+math.random(-18,18),0,aW.Y-14)
+aY.BackgroundTransparency=1;aY.Font=Enum.Font.Code;aY.TextSize=18
+aY.TextColor3=aM.Damage;aY.TextStrokeTransparency=0
+aY.Text="-"..tostring(math.floor(aV+0.5))
+aY.ZIndex=9;aY.Parent=aN
+d:Create(aY,TweenInfo.new(0.9,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
+Position=UDim2.new(0,aY.Position.X.Offset,0,aY.Position.Y.Offset-55),
+TextTransparency=1,TextStrokeTransparency=1,
+}):Play()
+task.delay(0.95,function()if aY and aY.Parent then aY:Destroy()end end)
+end
+local function TriggerKillEffect(aU)
+local aV=Instance.new"Part"
+aV.Shape=Enum.PartType.Cylinder;aV.Size=Vector3.new(0.2,2,2)
+aV.CFrame=CFrame.new(aU)*CFrame.fromMatrix(Vector3.zero,l.CFrame.RightVector,l.CFrame.UpVector)
+aV.Anchored=true;aV.CanCollide=false;aV.CanQuery=false
+aV.Material=Enum.Material.Neon;aV.Color=aM.Kill;aV.Transparency=0
+aV.Parent=workspace
+local aW=d:Create(aV,TweenInfo.new(0.7),{Size=Vector3.new(0.2,16,16),Transparency=1})
+aW:Play()
+aW.Completed:Connect(function()if aV and aV.Parent then aV:Destroy()end end)
+end
+local function findRagdoll(aU)
+local aV=workspace:FindFirstChild"corpses"
+if aV then
+for aW,aX in ipairs(aV:GetChildren())do
+if aX:IsA"Model"and aX.Name:find(aU.Name)then return aX end
+end
+end
+for aW,aX in ipairs(workspace:GetChildren())do
+if aX:IsA"Model"and aX.Name:find"Ragdoll"then return aX end
+end
+return nil
+end
+local aU=setmetatable({},{__mode="k"})
+local function bindHum(aV)
+if not aV then return end
+local aW=aV:FindFirstChildOfClass"Humanoid"
+local aX=aV:FindFirstChild"HumanoidRootPart"
+if not aW or not aX then return end
+if aU[aW]then return end
+aU[aW]=true
+local aY=aW.Health
+aW.HealthChanged:Connect(function(aZ)
+local W=aY-aZ;aY=aZ
+if W<=0 or not IsMyDamage(aV)then return end
+if aJ.HitMarker then ShowHitMarker()end
+if aJ.HitChams then ApplyHitChams(aV,aM.Chams,aJ.HitChamsDuration)end
+if aJ.HitParticles then SpawnHitParticles(aX.Position)end
+if aJ.HitSound then PlayHitSound()end
+if aJ.DamageIndicator then ShowDamage(aX.Position,W)end
+if aZ<=0 then
+if aJ.KillEffect then TriggerKillEffect(aX.Position)end
+if aJ.RagdollChams then
+task.defer(function()
+local X=findRagdoll(aV)
+if X then ApplyHitChams(X,aM.Ragdoll,2.5)end
+end)
+end
+end
+end)
+end
+local function hookPlayer(aV)
+if aV==j then return end
+task.defer(function()if aV.Character then bindHum(aV.Character)end end)
+aV.CharacterAdded:Connect(function(aW)task.wait(0.2);bindHum(aW)end)
+end
+for aV,aW in ipairs(a:GetPlayers())do hookPlayer(aW)end
+a.PlayerAdded:Connect(hookPlayer)
+
+local aV={
+Ambient=e.Ambient,OutdoorAmbient=e.OutdoorAmbient,
+Brightness=e.Brightness,GlobalShadows=e.GlobalShadows,
+FogEnd=e.FogEnd,ClockTime=e.ClockTime,
+}
+local aW
+local function SaveSky()
+if aW then return end
+local aX=e:FindFirstChildOfClass"Sky"
+if aX then aW={aX.SkyboxBk,aX.SkyboxDn,aX.SkyboxFt,aX.SkyboxLf,aX.SkyboxRt,aX.SkyboxUp}end
+end
+SaveSky()
+local aX={
+{Bk="rbxassetid://159454299",Dn="rbxassetid://159454296",Ft="rbxassetid://159454293",Lf="rbxassetid://159454286",Rt="rbxassetid://159454300",Up="rbxassetid://159454288"},
+{Bk="rbxassetid://570557514",Dn="rbxassetid://570557775",Ft="rbxassetid://570557559",Lf="rbxassetid://570557620",Rt="rbxassetid://570557672",Up="rbxassetid://570557727"},
+{Bk="rbxassetid://323494035",Dn="rbxassetid://323494368",Ft="rbxassetid://323494130",Lf="rbxassetid://323494252",Rt="rbxassetid://323494067",Up="rbxassetid://323493360"},
+}
+local function ApplyLighting()
+if aJ.Ambient then
+e.Ambient=aJ.AmbientColor
+e.OutdoorAmbient=aJ.AmbientColor
+end
+if aJ.TimeChanger then
+e.ClockTime=aJ.ClockTime
+end
+e.FogEnd=aJ.NoFog and 100000 or aV.FogEnd
+e.Brightness=aJ.Fullbright and 2 or aV.Brightness
+e.GlobalShadows=aJ.Fullbright and false or aV.GlobalShadows
+end
+local function ApplySkybox()
+if not aJ.Skybox then return end
+local aY=aX[aJ.SkyboxPreset]
+if not aY then return end
+local aZ=e:FindFirstChildOfClass"Sky"or Instance.new("Sky",e)
+aZ.SkyboxBk,aZ.SkyboxDn,aZ.SkyboxFt=aY.Bk,aY.Dn,aY.Ft
+aZ.SkyboxLf,aZ.SkyboxRt,aZ.SkyboxUp=aY.Lf,aY.Rt,aY.Up
+end
+local function RestoreSky()
+if not aW then return end
+local aY=e:FindFirstChildOfClass"Sky"
+if aY then aY.SkyboxBk,aY.SkyboxDn,aY.SkyboxFt,aY.SkyboxLf,aY.SkyboxRt,aY.SkyboxUp=aW[1],aW[2],aW[3],aW[4],aW[5],aW[6]end
+end
+local function ProcessWorldPart(aY)
+if not aY:IsA"BasePart"then return end
+if aY:IsDescendantOf(l)then return end
+local aZ=aY:FindFirstAncestorOfClass"Model"
+if aZ and a:GetPlayerFromCharacter(aZ)then return end
+if aJ.FPSBoost then aY.Material=Enum.Material.SmoothPlastic end
+aY.LocalTransparencyModifier=aJ.XRay and aJ.XRayTransparency or 0
+end
+local function ScanWorld()
+task.spawn(function()
+local aY=0
+for aZ,W in ipairs(workspace:GetDescendants())do
+ProcessWorldPart(W);aY+=1
+if aY%2000==0 then task.wait()end
+end
+end)
+end
+workspace.DescendantAdded:Connect(function(aY)if aJ.FPSBoost or aJ.XRay then ProcessWorldPart(aY)end end)
+
+
+
+local aY={
+Speed=false,SpeedValue=24,
+TPWalk=false,TPWalkSpeed=0.05,
+Float=false,FloatForce=60,
+Gravity=false,GravityValue=196.2,
+JumpPower=false,JumpPowerValue=50,
+}
+task.spawn(function()
+while task.wait(0.1)do
+if not aY.Speed then continue end
+local aZ=j.Character
+local W=aZ and aZ:FindFirstChildOfClass"Humanoid"
+if W and W.WalkSpeed~=aY.SpeedValue then
+pcall(function()W.WalkSpeed=aY.SpeedValue end)
+end
+end
+end)
+b.Heartbeat:Connect(function()
+if not aY.TPWalk then return end
+local aZ=j.Character
+local W=aZ and aZ:FindFirstChild"HumanoidRootPart"
+local X=aZ and aZ:FindFirstChildOfClass"Humanoid"
+if not W or not X or X.Health<=0 then return end
+local Y=X.MoveDirection
+if Y.Magnitude>0 then
+local Z=Vector3.new(Y.X,0,Y.Z)
+if Z.Magnitude>0 then
+pcall(function()W.CFrame=W.CFrame+Z.Unit*aY.TPWalkSpeed end)
+end
+end
+end)
+if not _G.RatAdvBound then
+_G.RatAdvBound=true
+b.Heartbeat:Connect(function(aZ)
+local W=j.Character
+local X=W and W:FindFirstChild"HumanoidRootPart"
+local Y=W and W:FindFirstChildOfClass"Humanoid"
+if not X or not Y or Y.Health<=0 then return end
+if aY.Float then
+local Z=X.AssemblyLinearVelocity
+if Z.Y~=0 then X.AssemblyLinearVelocity=Vector3.new(Z.X,0,Z.Z)end
+local _=0
+if c:IsKeyDown(Enum.KeyCode.Space)then
+_=aY.FloatForce*aZ
+elseif c:IsKeyDown(Enum.KeyCode.LeftControl)then
+_=-aY.FloatForce*aZ
+end
+if _~=0 then X.CFrame=X.CFrame+Vector3.new(0,_,0)end
+end
+if aY.JumpPower then
+if Y.JumpPower~=aY.JumpPowerValue then Y.JumpPower=aY.JumpPowerValue end
+local Z=aY.JumpPowerValue/8
+if Y.JumpHeight~=Z then Y.JumpHeight=Z end
+end
+end)
+local aZ=workspace.Gravity
+task.spawn(function()
+while task.wait(0.2)do
+if aY.Gravity then
+if workspace.Gravity~=aY.GravityValue then workspace.Gravity=aY.GravityValue end
+elseif workspace.Gravity~=aZ then
+workspace.Gravity=aZ
+end
+end
+end)
+end
+
+
+
+local aZ=Instance.new"ScreenGui"
+aZ.Name="ratAim";aZ.ResetOnSpawn=false;aZ.DisplayOrder=998
+aZ.IgnoreGuiInset=true;aZ.Parent=j:WaitForChild"PlayerGui"
+local W=Instance.new"ScreenGui"
+W.Name="ratESPUI";W.ResetOnSpawn=false;W.DisplayOrder=996
+W.IgnoreGuiInset=true;W.Parent=j:WaitForChild"PlayerGui"
+local X={
+Default=Color3.fromRGB(160,140,200),
+Friend=Color3.fromRGB(80,160,220),
+Locked=Color3.fromRGB(220,100,100),
+Exception=Color3.fromRGB(100,140,220),
+HP_Good=Color3.fromRGB(80,200,120),
+HP_Mid=Color3.fromRGB(220,180,60),
+HP_Low=Color3.fromRGB(220,90,90),
+Stamina=Color3.fromRGB(100,180,220),
+Text=Color3.fromRGB(220,220,220),
+Outline=Color3.fromRGB(40,40,40),
+}
+local Y={}
+local function GetGui(Z,_,a_)
+local a0=Z.gui[_]
+if not a0 or a0.Parent~=W then
+if a0 then pcall(function()a0:Destroy()end)end
+a0=Instance.new(a_,W)
+if a_=="Frame"then
+a0.BorderSizePixel=0;a0.AnchorPoint=Vector2.new(0.5,0.5);a0.ZIndex=5
+elseif a_=="TextLabel"then
+a0.BackgroundTransparency=1;a0.Font=Enum.Font.Code
+a0.TextSize=11;a0.ZIndex=6
+a0.TextStrokeTransparency=0.7;a0.TextStrokeColor3=Color3.fromRGB(0,0,0)
+end
+Z.gui[_]=a0
+end
+return a0
+end
+local function DrawLine(a_,a0,Z,_,a1,a2,a3,a4)
+local a5,a6=_-a0,a1-Z
+local a7=math.sqrt(a5*a5+a6*a6)
+if a7<0.5 then a_.Visible=false;return end
+a_.Visible=true
+a_.Size=UDim2.new(0,a7,0,a2)
+a_.Position=UDim2.new(0,(a0+_)/2,0,(Z+a1)/2)
+a_.Rotation=math.deg(math.atan2(a6,a5))
+a_.BackgroundColor3=a3
+a_.BackgroundTransparency=a4 or 0.2
+end
+local function HideAll(a_)
+if a_.Chams then a_.Chams.Adornee=nil end
+for a0,a1 in pairs(a_.gui)do a1.Visible=false end
+end
+local function GetSkeletonSegments(a_)
+local a0=Y[a_]
+if a0 then return a0 end
+local a1={}
+local function add(a2,a3)if a2 and a3 then a1[#a1+1]={a2,a3}end end
+local function pp(a2)local a3=a_:FindFirstChild(a2);return a3 and a3.Position or nil end
+if a_:FindFirstChild"UpperTorso"then
+add(pp"Head",pp"UpperTorso")
+add(pp"UpperTorso",pp"LowerTorso")
+add(pp"UpperTorso",pp"LeftUpperArm")
+add(pp"LeftUpperArm",pp"LeftLowerArm")
+add(pp"LeftLowerArm",pp"LeftHand")
+add(pp"UpperTorso",pp"RightUpperArm")
+add(pp"RightUpperArm",pp"RightLowerArm")
+add(pp"RightLowerArm",pp"RightHand")
+add(pp"LowerTorso",pp"LeftUpperLeg")
+add(pp"LeftUpperLeg",pp"LeftLowerLeg")
+add(pp"LeftLowerLeg",pp"LeftFoot")
+add(pp"LowerTorso",pp"RightUpperLeg")
+add(pp"RightUpperLeg",pp"RightLowerLeg")
+add(pp"RightLowerLeg",pp"RightFoot")
+else
+local a2=a_:FindFirstChild"Torso"
+local a3=a_:FindFirstChild"Head"
+if a2 and a3 then
+add(a3.Position,a2.CFrame:PointToWorldSpace(Vector3.new(0,a2.Size.Y/2,0)))
+end
+if a2 then
+local a4=a_:FindFirstChild"Left Arm"
+local a5=a_:FindFirstChild"Right Arm"
+local a6=a_:FindFirstChild"Left Leg"
+local a7=a_:FindFirstChild"Right Leg"
+if a4 then add(a2.CFrame:PointToWorldSpace(Vector3.new(-a2.Size.X/2,a2.Size.Y/2*0.8,0)),a4.CFrame:PointToWorldSpace(Vector3.new(0,-a4.Size.Y/2,0)))end
+if a5 then add(a2.CFrame:PointToWorldSpace(Vector3.new(a2.Size.X/2,a2.Size.Y/2*0.8,0)),a5.CFrame:PointToWorldSpace(Vector3.new(0,-a5.Size.Y/2,0)))end
+if a6 then add(a2.CFrame:PointToWorldSpace(Vector3.new(-a2.Size.X/4,-a2.Size.Y/2,0)),a6.CFrame:PointToWorldSpace(Vector3.new(0,-a6.Size.Y/2,0)))end
+if a7 then add(a2.CFrame:PointToWorldSpace(Vector3.new(a2.Size.X/4,-a2.Size.Y/2,0)),a7.CFrame:PointToWorldSpace(Vector3.new(0,-a7.Size.Y/2,0)))end
+end
+end
+Y[a_]=a1
+a_.AncestryChanged:Connect(function()Y[a_]=nil end)
+return a1
+end
+j.CharacterAdded:Connect(function()Y={}end)
+task.spawn(function()
+while task.wait(3.333333333333333E-2)do
+if not ak.EspEnabled then
+for a_,a0 in pairs(ao)do HideAll(a0)end
+else local a_=
+j.Character and j.Character:FindFirstChild"HumanoidRootPart"
+local a0=l.ViewportSize
+local a1=l.CFrame.Position
+local a2=l.CFrame.LookVector
+local a3=ac.EspMaxDist or 200
+for a4,a5 in pairs(an)do
+local a6=ao[a4]
+if not a6 then
+a6={Chams=Instance.new("Highlight",K),gui={}}
+a6.Chams.FillTransparency=0.7
+a6.Chams.OutlineTransparency=0.3
+a6.Chams.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+ao[a4]=a6
+end
+local a7=a5.Character and a5.HRP and a5.Head and a5.Humanoid and a5.Humanoid.Health>0
+local Z=ap[a4]or false
+local _=a7 and not(Z and not ac.EspShowFriends)
+if not _ then
+HideAll(a6)
+else
+local a8=(a4==av)
+local a9=al[a4.Name]
+local ba
+if a8 then ba=X.Locked
+elseif a9 then ba=X.Exception
+elseif Z then ba=X.Friend
+else ba=ak.EspColor end
+if ak.EspChams then
+a6.Chams.Adornee=a5.Character
+a6.Chams.FillColor=ba
+a6.Chams.OutlineColor=ba
+if a8 then
+local bb=(math.sin(tick()*4)+1)/2
+a6.Chams.FillTransparency=0.4+bb*0.3
+a6.Chams.OutlineTransparency=0.2
+else
+a6.Chams.FillTransparency=0.7
+a6.Chams.OutlineTransparency=0.3
+end
+else
+a6.Chams.Adornee=nil
+end
+local bb=a5.HRP.Position
+local bc=bb-a1
+local bd=bc.Magnitude
+local be=bc:Dot(a2)>0
+if not be or bd>a3 then
+for bf,bg in pairs(a6.gui)do bg.Visible=false end
+else
+local bf=a5.Head and a5.Head.Position or bb+Vector3.new(0,2.6,0)
+local bg=bb-Vector3.new(0,3.1,0)
+local bh,bi=l:WorldToViewportPoint(bf)
+local bj,bk=l:WorldToViewportPoint(bg)
+if not bi or not bk then
+for bl,bm in pairs(a6.gui)do bm.Visible=false end
+else
+local bl=50
+bh=Vector3.new(math.clamp(bh.X,-bl,a0.X+bl),math.clamp(bh.Y,-bl,a0.Y+bl),bh.Z)
+bj=Vector3.new(math.clamp(bj.X,-bl,a0.X+bl),math.clamp(bj.Y,-bl,a0.Y+bl),bj.Z)
+local bm=math.min(bh.Y,bj.Y)
+local bn=math.max(bh.Y,bj.Y)
+local bo=bn-bm
+if bo<15 or bo>300 then
+for bp,bq in pairs(a6.gui)do bq.Visible=false end
+else
+local bp=math.clamp(bo,30,200)
+local bq=bp*0.45
+local br=bh.X
+local bs=br-bq/2
+local bt=br+bq/2
+if ak.EspBox then
+local bu=ak.BoxThickness
+local bv=0.3
+DrawLine(GetGui(a6,"bx1","Frame"),bs,bm,bs,bn,bu,ba,bv)
+DrawLine(GetGui(a6,"bx2","Frame"),bs,bm,bs+6,bm,bu,ba,bv)
+DrawLine(GetGui(a6,"bx3","Frame"),bs,bn,bs+6,bn,bu,ba,bv)
+DrawLine(GetGui(a6,"bx4","Frame"),bt,bm,bt,bn,bu,ba,bv)
+DrawLine(GetGui(a6,"bx5","Frame"),bt,bm,bt-6,bm,bu,ba,bv)
+DrawLine(GetGui(a6,"bx6","Frame"),bt,bn,bt-6,bn,bu,ba,bv)
+else
+for bu=1,6 do local bv=a6.gui["bx"..bu];if bv then bv.Visible=false end end
+end
+if ak.EspTracers then
+DrawLine(GetGui(a6,"tr","Frame"),a0.X/2,a0.Y,br,bn,ak.TracerThickness,ba,0.5)
+else
+local bu=a6.gui.tr;if bu then bu.Visible=false end
+end
+if ak.EspSkeleton then
+local bu=GetSkeletonSegments(a5.Character)
+for bv,bw in ipairs(bu)do
+local bx,by=l:WorldToViewportPoint(bw[1])
+local bz,bA=l:WorldToViewportPoint(bw[2])
+if by and bA then
+DrawLine(GetGui(a6,"sk"..bv,"Frame"),bx.X,bx.Y,bz.X,bz.Y,ak.SkeletonThickness,ak.SkeletonColor,0.2)
+else
+local bB=a6.gui["sk"..bv];if bB then bB.Visible=false end
+end
+end
+for bv=#bu+1,14 do
+local bw=a6.gui["sk"..bv];if bw then bw.Visible=false end
+end
+else
+for bu=1,14 do local bv=a6.gui["sk"..bu];if bv then bv.Visible=false end end
+end
+local bu=4
+if ak.EspHp then
+local bv=GetGui(a6,"hbg","Frame");local bw=GetGui(a6,"hfl","Frame")
+bv.AnchorPoint=Vector2.new(0,0);bw.AnchorPoint=Vector2.new(0,1)
+bv.Rotation=0;bw.Rotation=0;bv.Visible=true
+bv.BackgroundColor3=X.Outline;bv.BackgroundTransparency=0.5
+bv.Size=UDim2.new(0,bu,0,bp)
+bv.Position=UDim2.new(0,bt+4,0,bm)
+local bx=a5.Humanoid.Health;local by=a5.Humanoid.MaxHealth
+local bz=by>0 and math.clamp(bx/by,0,1)or 0
+local bA
+if bz>0.6 then bA=X.HP_Good
+elseif bz>0.3 then bA=X.HP_Mid
+else bA=X.HP_Low end
+bw.Visible=true;bw.BackgroundColor3=bA;bw.BackgroundTransparency=0.2
+bw.Size=UDim2.new(0,bu,0,bp*bz)
+bw.Position=UDim2.new(0,bt+4,0,bn)
+local bB=GetGui(a6,"hnum","TextLabel")
+bB.Visible=true;bB.Text=tostring(math.floor(bx))
+bB.TextColor3=X.Text;bB.TextTransparency=0.2
+bB.AnchorPoint=Vector2.new(0.5,0)
+bB.Position=UDim2.new(0,bt+4+bu/2,0,bn+3)
+else
+for bv,bw in ipairs{"hbg","hfl","hnum"}do local bx=a6.gui[bw];if bx then bx.Visible=false end end
+end
+if ak.EspStamina then
+local bv=GetGui(a6,"sbg","Frame");local bw=GetGui(a6,"sfl","Frame")
+bv.AnchorPoint=Vector2.new(0,0);bw.AnchorPoint=Vector2.new(0,1)
+bv.Rotation=0;bw.Rotation=0;bv.Visible=true
+bv.BackgroundColor3=X.Outline;bv.BackgroundTransparency=0.5
+bv.Size=UDim2.new(0,bu,0,bp)
+bv.Position=UDim2.new(0,bs-4-bu,0,bm)
+local bx=0
+if a5.Stamina and a5.Stamina:IsA"NumberValue"then bx=a5.Stamina.Value end
+local by=math.clamp(bx/150,0,1)
+bw.Visible=true;bw.BackgroundColor3=X.Stamina;bw.BackgroundTransparency=0.3
+bw.Size=UDim2.new(0,bu,0,bp*by)
+bw.Position=UDim2.new(0,bs-4-bu,0,bn)
+local bz=GetGui(a6,"snum","TextLabel")
+bz.Visible=true;bz.Text=tostring(math.floor(bx))
+bz.TextColor3=X.Text;bz.TextTransparency=0.3
+bz.AnchorPoint=Vector2.new(0.5,0)
+bz.Position=UDim2.new(0,bs-4-bu/2,0,bn+3)
+else
+for bv,bw in ipairs{"sbg","sfl","snum"}do local bx=a6.gui[bw];if bx then bx.Visible=false end end
+end
+if ak.EspDist then
+local bv=GetGui(a6,"dist","TextLabel")
+bv.Visible=true;bv.Text=math.floor(bd).."m"
+bv.TextColor3=X.Text;bv.TextTransparency=0.3
+bv.AnchorPoint=Vector2.new(0.5,0)
+bv.Position=UDim2.new(0,br,0,bn+4)
+else
+local bv=a6.gui.dist;if bv then bv.Visible=false end
+end
+if ak.EspNames or ak.EspWeapon then
+local bv=GetGui(a6,"name","TextLabel")
+local bw={}
+if ak.EspNames then
+local bx=""
+if Z then bx="[F] "elseif a9 then bx="[E] "end
+bw[#bw+1]=bx..a4.Name
+end
+if ak.EspWeapon then bw[#bw+1]=GetPlayerWeapon(a4)end
+bv.Visible=true;bv.Text=table.concat(bw,"\n")
+bv.TextColor3=X.Text;bv.TextTransparency=0.2
+bv.AnchorPoint=Vector2.new(0.5,1)
+bv.Position=UDim2.new(0,br,0,bm-3)
+else
+local bv=a6.gui.name;if bv then bv.Visible=false end
+end
+end
+end
+end
+end
+end
+end
+end
+end)
+
+local a_={}
+local a0={
+BloomEffect={"Intensity","Size","Threshold"},
+ColorCorrectionEffect={"Brightness","Contrast","Saturation"},
+DepthOfFieldEffect={"FarIntensity","FocusDistance","NearIntensity","InFocusRadius"},
+SunRaysEffect={"Intensity","Spread"},
+Atmosphere={"Density","Haze","Color"},
+Sky={"SkyboxBk","SkyboxDn","SkyboxFt","SkyboxLf","SkyboxRt","SkyboxUp","StarCount"}
+}
+local function SetEffect(a1,a2,a3)
+local a4=a_[a1]
+if a2 then
+if not a4 then
+local a5=e:FindFirstChildOfClass(a1)
+if a5 then
+local a6={}
+for a7,a8 in ipairs(a0[a1]or{})do
+pcall(function()a6[a8]=a5[a8]end)
+end
+a4={inst=a5,created=false,original=a6}
+else
+a4={inst=Instance.new(a1),created=true,original=nil}
+a4.inst.Parent=e
+end
+a_[a1]=a4
+end
+pcall(a3,a4.inst)
+else
+if a4 then
+if a4.created then a4.inst:Destroy()
+else
+for a5,a6 in pairs(a4.original)do pcall(function()a4.inst[a5]=a6 end)end
+end
+a_[a1]=nil
+end
+end
+end
+task.spawn(function()
+while true do
+task.wait(0.1)
+SetEffect("Sky",aj.SkyEnabled,function(a1)
+local a2=am[aj.SkyPreset]or am[1]
+a1.SkyboxBk=a2.Bk;a1.SkyboxDn=a2.Dn;a1.SkyboxFt=a2.Ft
+a1.SkyboxLf=a2.Lf;a1.SkyboxRt=a2.Rt;a1.SkyboxUp=a2.Up
+a1.StarCount=aj.SkyStarCount
+end)
+SetEffect("Atmosphere",aj.AtmosEnabled,function(a1)
+a1.Density=aj.AtmosDensity;a1.Haze=aj.AtmosHaze;a1.Color=aj.AtmosColor
+end)
+SetEffect("BloomEffect",aj.BloomEnabled,function(a1)
+a1.Intensity=aj.BloomIntensity;a1.Size=aj.BloomSize;a1.Threshold=aj.BloomThreshold
+end)
+SetEffect("ColorCorrectionEffect",aj.CcEnabled,function(a1)
+a1.Brightness=aj.CcBrightness;a1.Contrast=aj.CcContrast;a1.Saturation=aj.CcSaturation
+end)
+SetEffect("DepthOfFieldEffect",aj.DofEnabled,function(a1)
+a1.FarIntensity=aj.DofFarIntensity;a1.FocusDistance=aj.DofFocusDistance
+a1.NearIntensity=aj.DofNearIntensity;a1.InFocusRadius=aj.DofInFocusRadius
+end)
+SetEffect("SunRaysEffect",aj.RaysEnabled,function(a1)
+a1.Intensity=aj.RaysIntensity;a1.Spread=aj.RaysSpread
+end)
+if aj.LightEnabled then
+e.Brightness=aj.LightBrightness;e.ClockTime=aj.LightClockTime
+e.FogEnd=aj.LightFogEnd;e.ExposureCompensation=aj.LightExposure
+J=true
+elseif J then
+e.Brightness=I.Brightness;e.ClockTime=I.ClockTime
+e.FogEnd=I.FogEnd;e.FogStart=I.FogStart
+e.ExposureCompensation=I.ExposureCompensation
+e.Ambient=I.Ambient;e.OutdoorAmbient=I.OutdoorAmbient
+J=false
+end
+end
+end)
+task.spawn(function()
+while true do task.wait(1);UpdateSelfChams()end
+end)
+
+local a1=false
+local a2={}
+local function ClearBotESP()
+for a3,a4 in pairs(a2)do pcall(function()a4:Destroy()end)end
+a2={}
+end
+task.spawn(function()
+while task.wait(1)do
+for a3,a4 in pairs(a2)do
+if not a3 or not a3.Parent then pcall(function()a4:Destroy()end);a2[a3]=nil end
+end
+if not a1 then continue end
+local a3=workspace:FindFirstChild"bots"
+if not a3 then continue end
+for a4,a5 in ipairs(a3:GetChildren())do
+if a5:IsA"Model"and not a2[a5]then
+local a6=Instance.new"Highlight"
+a6.Adornee=a5;a6.FillColor=Color3.fromRGB(255,150,0);a6.OutlineColor=Color3.fromRGB(255,150,0)
+a6.FillTransparency=0.7;a6.OutlineTransparency=0
+a6.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop;a6.Parent=a5
+a2[a5]=a6
+end
+end
+end
+end)
+
+
+
+local a3=G:CreateTab"Combat"
+local a4=G:CreateTab"Movement"
+local a5=G:CreateTab"Visuals"
+local a6=G:CreateTab"Wallhack"
+local a7=G:CreateTab"Exceptions"
+
+local a8=a3:CreateSection("COMBAT KEYBINDS",1)
+a8:AddToggle("Auto Parry",ac.ParryEnabled,true,function(a9)ac.ParryEnabled=a9 end)
+a8:AddSlider("Parry Distance",5,20,ac.ParryDistance,"",function(a9)ac.ParryDistance=a9 end)
+a8:AddSlider("Scan Distance (Throw)",5,50,ac.ScanDistance,"",function(a9)ac.ScanDistance=a9 end)
+a8:AddSlider("Global Reaction Mult",0.1,2.0,ac.ParryReactionMult,"",function(a9)ac.ParryReactionMult=a9 end)
+a8:AddSlider("Global Hold Mult",0.1,2.0,ac.ParryHoldMult,"",function(a9)ac.ParryHoldMult=a9 end)
+a8:AddSlider("Global Weapon Cooldown",0.0,0.5,ac.WeaponCooldown,"",function(a9)ac.WeaponCooldown=a9 end)
+a8:AddToggle("Show Parry Notif",ac.ShowParryNotif,false,function(a9)ac.ShowParryNotif=a9 end)
+a8:AddToggle("NoShake Camera",ac.NoShakeEnabled,true,function(a9)
+ac.NoShakeEnabled=a9
+local ba=j:FindFirstChild"dstore"
+if ba and ba:FindFirstChild"camshakefx"then ba.camshakefx.Value=not a9 end
+end)
+a8:AddToggle("Anti Fall Damage",ac.AntiFallDamage,true,function(a9)ac.AntiFallDamage=a9 end)
+a8:AddToggle("Camera Lock-On",ac.LockOnEnabled,true,function(a9)ac.LockOnEnabled=a9 end)
+a8:AddSlider("Lock-On Distance",10,100,ac.LockOnDistance,"",function(a9)ac.LockOnDistance=a9 end)
+a8:AddSlider("Lock-On Smoothness",0.05,1.0,ac.LockOnSmoothness,"",function(a9)ac.LockOnSmoothness=a9 end)
+a8:AddSlider("Lock-On Aim Height",0,4,ac.LockOnAimOffset,"",function(a9)ac.LockOnAimOffset=a9 end)
+a8:AddToggle("Lock-On Friends",ac.LockFriends,false,function(a9)ac.LockFriends=a9 end)
+
+local a9=a3:CreateSection("AUTO-KICK",1)
+a9:AddToggle("Auto Kick Enabled",ac.AutoKickEnabled,false,function(ba)ac.AutoKickEnabled=ba end)
+a9:AddSlider("Kick Distance",1,30,ac.AutoKickDistance,"",function(ba)ac.AutoKickDistance=ba end)
+a9:AddSlider("Kick Reaction",0.0,0.5,ac.AutoKickReaction,"",function(ba)ac.AutoKickReaction=ba end)
+a9:AddSlider("Kick Cooldown",0.1,2.0,ac.AutoKickCooldown,"",function(ba)ac.AutoKickCooldown=ba end)
+
+a9:AddToggle("Third Person Ragdoll",ac.ThirdPersonRagdoll,false,function(ba)
+ac.ThirdPersonRagdoll=ba
+if not ba and aH then UpdateRagdollCamera(false)end
+end)
+
+local ba=a3:CreateSection("TARGET DROPKICK",2)
+ba:AddToggle("Target Dropkick (T)",ac.TargetDropkickEnabled,true,function(bb)
+ac.TargetDropkickEnabled=bb;UpdateRangeCircle()
+end)
+ba:AddSlider("Dropkick Range",50,400,ac.DropkickRange,"",function(bb)
+ac.DropkickRange=bb
+if aw then aw.Size=Vector3.new(0.1,bb*2,bb*2)end
+end)
+ba:AddSlider("Dropkick Cooldown",0.5,5,ac.DropkickCooldown,"",function(bb)ac.DropkickCooldown=bb end)
+
+ba:AddToggle("Show Friends in ESP",ac.EspShowFriends,false,function(bb)ac.EspShowFriends=bb end)
+ba:AddToggle("Auto Parry Friends",ac.ParryFriends,false,function(bb)ac.ParryFriends=bb end)
+
+local bb=a3:CreateSection("SILENT AIM v6.2",2)
+bb:AddToggle("SA Enabled",ad.Enabled,false,function(bc)ad.Enabled=bc end)
+bb:AddToggle("SA Show Circle",ad.ShowCircle,false,function(bc)ad.ShowCircle=bc end)
+bb:AddColorPicker("SA Circle Color",ad.CircleColor,0.3,function(bc,bd)
+ad.CircleColor=bc
+for be,bf in ipairs(aA)do bf.BackgroundColor3=bc end
+end)
+bb:AddSlider("SA Circle Sides (Shape)",3,128,ad.CircleSides,"",function(bc)
+ad.CircleSides=bc;RebuildFovShape()
+end)
+bb:AddToggle("SA Visible Check",ad.VisibleCheck,false,function(bc)ad.VisibleCheck=bc end)
+bb:AddToggle("SA Friend Check",ad.FriendCheck,false,function(bc)ad.FriendCheck=bc end)
+bb:AddToggle("SA Predict Movement",ad.PredictMovement,false,function(bc)ad.PredictMovement=bc end)
+bb:AddToggle("SA Aim Head",ad.AimPart=="Head",false,function(bc)ad.AimPart=bc and"Head"or"HumanoidRootPart"end)
+local bc=a3:CreateSection("SA CIRCLE SIZE",2)
+bc:AddSlider("Bow Circle",50,500,ad.BowCircleSize,"px",function(bd)ad.BowCircleSize=bd end)
+bc:AddSlider("Throw Circle",50,500,ad.ThrowCircleSize,"px",function(bd)ad.ThrowCircleSize=bd end)
+local bd=a3:CreateSection("SA DISTANCE",2)
+bd:AddSlider("Arrow Max Dist",50,1500,ad.MaxDistance,"",function(be)ad.MaxDistance=be end)
+bd:AddSlider("Throw Max Dist",100,3000,ad.ThrowMaxDistance,"",function(be)ad.ThrowMaxDistance=be end)
+local be=a3:CreateSection("SA BALLISTICS",3)
+be:AddSlider("Arrow Speed",50,500,ad.ArrowSpeed,"",function(bf)ad.ArrowSpeed=bf end)
+be:AddSlider("Arrow Drop",0,100,ad.ArrowDrop,"",function(bf)ad.ArrowDrop=bf end)
+local bf=a3:CreateSection("SA SPAWN CORRECTION",3)
+bf:AddToggle("SA Spawn Correct",ad.SpawnCorrect,false,function(bg)ad.SpawnCorrect=bg end)
+bf:AddSlider("Arrow Correct Lim",1,90,ad.SpawnCorrectLim,"°",function(bg)ad.SpawnCorrectLim=bg end)
+bf:AddSlider("Throw Correct Lim",1,90,ad.ThrowCorrectLim,"°",function(bg)ad.ThrowCorrectLim=bg end)
+local bg=a3:CreateSection("SA MID-FLIGHT",3)
+bg:AddToggle("SA Micro Adjust",ad.MicroAdjust,false,function(bh)ad.MicroAdjust=bh end)
+bg:AddSlider("Micro Rate",0,3,ad.MicroRate,"",function(bh)ad.MicroRate=bh end)
+bg:AddSlider("Throw Micro Rate",0,3,ad.ThrowMicroRate,"",function(bh)ad.ThrowMicroRate=bh end)
+bg:AddSlider("Adjust Window",0,2,ad.AdjustWindow,"",function(bh)ad.AdjustWindow=bh end)
+bg:AddSlider("Micro Max Angle",1,45,ad.MicroMaxAngle,"°",function(bh)ad.MicroMaxAngle=bh end)
+local bh=a3:CreateSection("SA HIT FALLBACK",3)
+bh:AddToggle("SA Hit Fallback",ad.HitFallback,false,function(bi)ad.HitFallback=bi end)
+bh:AddSlider("Hit Delay",0,0.5,ad.HitDelay,"",function(bi)ad.HitDelay=bi end)
+bh:AddSlider("Arrow Timeout",0.5,10,ad.ArrowTimeout,"",function(bi)ad.ArrowTimeout=bi end)
+bh:AddSlider("Throw Timeout",0.5,10,ad.ThrowTimeout,"",function(bi)ad.ThrowTimeout=bi end)
+local bi=a3:CreateSection("SA THROWS + DEBUG",3)
+bi:AddToggle("SA Throw Enabled",ad.ThrowEnabled,false,function(bj)ad.ThrowEnabled=bj end)
+bi:AddToggle("SA Debug (F6)",ad.Debug,false,function(bj)ad.Debug=bj end)
+
+local bj=a4:CreateSection("SPEED",1)
+bj:AddToggle("Speed Hack",aY.Speed,true,function(bk)
+aY.Speed=bk
+if not bk then
+local bl=j.Character
+local bm=bl and bl:FindFirstChildOfClass"Humanoid"
+if bm then pcall(function()bm.WalkSpeed=16 end)end
+end
+end)
+bj:AddSlider("Speed Value",16,100,aY.SpeedValue,"",function(bk)aY.SpeedValue=bk end)
+local bk=a4:CreateSection("TP WALK",1)
+bk:AddToggle("TP Walk",aY.TPWalk,true,function(bl)aY.TPWalk=bl end)
+bk:AddSlider("TP Walk Distance",0.01,0.1,aY.TPWalkSpeed,"",function(bl)aY.TPWalkSpeed=bl end)
+local bl=a4:CreateSection("ADVANCED",1)
+bl:AddToggle("Float (Space/Ctrl)",aY.Float,true,function(bm)aY.Float=bm end)
+bl:AddSlider("Float Force",10,200,aY.FloatForce,"",function(bm)aY.FloatForce=bm end)
+bl:AddToggle("Custom Gravity",aY.Gravity,true,function(bm)aY.Gravity=bm end)
+bl:AddSlider("Gravity Value",0,500,aY.GravityValue,"",function(bm)aY.GravityValue=bm end)
+bl:AddToggle("Custom Jump Power",aY.JumpPower,true,function(bm)aY.JumpPower=bm end)
+bl:AddSlider("Jump Power",0,200,aY.JumpPowerValue,"",function(bm)aY.JumpPowerValue=bm end)
+
+local bm=a5:CreateSection("HIT EFFECTS",1)
+bm:AddToggle("Hit Marker",aJ.HitMarker,true,function(bn)aJ.HitMarker=bn end)
+bm:AddColorPicker("Hit Marker Color",aM.Marker,0,function(bn)aM.Marker=bn end)
+bm:AddToggle("Hit Chams",aJ.HitChams,true,function(bn)aJ.HitChams=bn end)
+bm:AddSlider("Hit Chams Duration",0.2,3.0,aJ.HitChamsDuration,"",function(bn)aJ.HitChamsDuration=bn end)
+bm:AddColorPicker("Hit Chams Color",aM.Chams,0,function(bn)aM.Chams=bn end)
+bm:AddToggle("Hit Particles",aJ.HitParticles,true,function(bn)aJ.HitParticles=bn end)
+bm:AddColorPicker("Hit Particles Color",aM.Particles,0,function(bn)aM.Particles=bn end)
+bm:AddToggle("Hit Sound",aJ.HitSound,true,function(bn)aJ.HitSound=bn end)
+bm:AddDropdown("Select Hit Sound",aL,"CoD",function(bn)
+if aK[bn]then
+aJ.HitSoundId=aK[bn]
+end
+end)
+bm:AddSlider("Hit Sound Volume",0.1,5,aJ.HitSoundVolume,"",function(bn)aJ.HitSoundVolume=bn end)
+bm:AddButton("▶ Test Hit Sound",function()PlayHitSound()end)
+
+bm:AddToggle("Kill Sound",aJ.KillSound,true,function(bn)aJ.KillSound=bn end)
+bm:AddDropdown("Select Kill Sound",aL,"CoD",function(bn)
+if aK[bn]then
+aJ.KillSoundId=aK[bn]
+end
+end)
+bm:AddSlider("Kill Sound Volume",0.1,5,aJ.KillSoundVolume,"",function(bn)aJ.KillSoundVolume=bn end)
+bm:AddButton("▶ Test Kill Sound",function()PlayKillSound(true)end)
+bm:AddToggle("Damage Indicator",aJ.DamageIndicator,true,function(bn)aJ.DamageIndicator=bn end)
+bm:AddColorPicker("Damage Color",aM.Damage,0,function(bn)aM.Damage=bn end)
+bm:AddToggle("Kill Ring",aJ.KillEffect,true,function(bn)aJ.KillEffect=bn end)
+bm:AddColorPicker("Kill Ring Color",aM.Kill,0,function(bn)aM.Kill=bn end)
+bm:AddToggle("Ragdoll Chams",aJ.RagdollChams,true,function(bn)aJ.RagdollChams=bn end)
+bm:AddColorPicker("Ragdoll Chams Color",aM.Ragdoll,0,function(bn)aM.Ragdoll=bn end)
+local bn=a5:CreateSection("CROSSHAIR",1)
+bn:AddToggle("Custom Crosshair",aJ.Crosshair,true,function(bo)aJ.Crosshair=bo;UpdateCrosshair()end)
+bn:AddSlider("Crosshair Size",2,24,aJ.CrosshairSize,"",function(bo)aJ.CrosshairSize=bo;UpdateCrosshair()end)
+bn:AddSlider("Crosshair Gap",0,20,aJ.CrosshairGap,"",function(bo)aJ.CrosshairGap=bo;UpdateCrosshair()end)
+bn:AddColorPicker("Crosshair Color",aJ.CrosshairColor,0,function(bo)aJ.CrosshairColor=bo;UpdateCrosshair()end)
+local bo=a5:CreateSection("WORLD & LIGHTING",2)
+bo:AddToggle("Ambient Color",aJ.Ambient,true,function(bp)aJ.Ambient=bp;if not bp then e.Ambient=aV.Ambient;e.OutdoorAmbient=aV.OutdoorAmbient end;ApplyLighting()end)
+bo:AddColorPicker("Ambient Color Value",aJ.AmbientColor,0,function(bp)aJ.AmbientColor=bp;if aJ.Ambient then ApplyLighting()end end)
+bo:AddToggle("Time Changer",aJ.TimeChanger,true,function(bp)aJ.TimeChanger=bp;if not bp then e.ClockTime=aV.ClockTime end;ApplyLighting()end)
+bo:AddSlider("Clock Time",0,24,aJ.ClockTime,"",function(bp)aJ.ClockTime=bp;ApplyLighting()end)
+bo:AddToggle("No Fog",aJ.NoFog,true,function(bp)aJ.NoFog=bp;ApplyLighting()end)
+bo:AddToggle("Fullbright",aJ.Fullbright,true,function(bp)aJ.Fullbright=bp;ApplyLighting()end)
+bo:AddToggle("Skybox Changer",aJ.Skybox,true,function(bp)aJ.Skybox=bp;if bp then ApplySkybox()else RestoreSky()end end)
+bo:AddDropdown("Skybox Preset",{"Preset 1","Preset 2","Preset 3"},"Preset 1",function(bp)
+local bq=tonumber(bp:match"(%d)")or 1
+aJ.SkyboxPreset=bq;if aJ.Skybox then ApplySkybox()end
+end)
+bo:AddToggle("FPS Boost",aJ.FPSBoost,true,function(bp)aJ.FPSBoost=bp;ScanWorld()end)
+bo:AddToggle("X-Ray Walls",aJ.XRay,true,function(bp)aJ.XRay=bp;ScanWorld()end)
+bo:AddSlider("X-Ray Transparency",0.1,0.9,aJ.XRayTransparency,"",function(bp)aJ.XRayTransparency=bp;if aJ.XRay then ScanWorld()end end)
+local bp=a5:CreateSection("CAMERA & VIEWMODEL",2)
+bp:AddSlider("Custom FOV",50,120,ac.CameraFOV,"",function(bq)ac.CameraFOV=bq end)
+bp:AddToggle("Enable Viewmodel",ac.ViewmodelEnabled,true,function(bq)ac.ViewmodelEnabled=bq end)
+bp:AddSlider("Viewmodel X",-5,5,ac.VM_X,"",function(bq)ac.VM_X=bq end)
+bp:AddSlider("Viewmodel Y",-5,5,ac.VM_Y,"",function(bq)ac.VM_Y=bq end)
+bp:AddSlider("Viewmodel Z",-5,5,ac.VM_Z,"",function(bq)ac.VM_Z=bq end)
+bp:AddToggle("Enable Self Chams",ak.SelfChamsEnabled,true,function(bq)ak.SelfChamsEnabled=bq;UpdateSelfChams()end)
+bp:AddColorPicker("Self Chams Color",ak.SelfChamsColor,0,function(bq)
+ak.SelfChamsColor=bq;UpdateSelfChams()
+end)
+bp:AddToggle("Aspect Ratio (4:3 Stretch)",aJ.AspectRatioEnabled,false,function(bq)aJ.AspectRatioEnabled=bq end)
+bp:AddSlider("Stretch Width (X)",65,115,math.floor(aJ.AspectRatioX*100),"",function(bq)aJ.AspectRatioX=bq/100 end)
+bp:AddSlider("Stretch Height (Y)",65,115,math.floor(aJ.AspectRatioY*100),"",function(bq)aJ.AspectRatioY=bq/100 end)
+local bq=a5:CreateSection("LIGHTING EFFECTS",3)
+bq:AddToggle("Enable Lighting",aj.LightEnabled,false,function(br)aj.LightEnabled=br end)
+bq:AddSlider("Brightness",0,10,aj.LightBrightness,"",function(br)aj.LightBrightness=br end)
+bq:AddSlider("Time (Clock)",0,24,aj.LightClockTime,"",function(br)aj.LightClockTime=br end)
+bq:AddSlider("Fog End",0,5000,aj.LightFogEnd,"",function(br)aj.LightFogEnd=br end)
+bq:AddSlider("Exposure",-5,5,aj.LightExposure,"",function(br)aj.LightExposure=br end)
+bq:AddToggle("Enable CC",aj.CcEnabled,false,function(br)aj.CcEnabled=br end)
+bq:AddSlider("CC Brightness",-1,1,aj.CcBrightness,"",function(br)aj.CcBrightness=br end)
+bq:AddSlider("CC Contrast",-1,1,aj.CcContrast,"",function(br)aj.CcContrast=br end)
+bq:AddSlider("CC Saturation",-3,3,aj.CcSaturation,"",function(br)aj.CcSaturation=br end)
+bq:AddToggle("Enable Bloom",aj.BloomEnabled,false,function(br)aj.BloomEnabled=br end)
+bq:AddSlider("Bloom Intensity",0,5,aj.BloomIntensity,"",function(br)aj.BloomIntensity=br end)
+bq:AddSlider("Bloom Size",0,100,aj.BloomSize,"",function(br)aj.BloomSize=br end)
+bq:AddSlider("Bloom Threshold",0,2,aj.BloomThreshold,"",function(br)aj.BloomThreshold=br end)
+bq:AddToggle("Enable Atmos",aj.AtmosEnabled,false,function(br)aj.AtmosEnabled=br end)
+bq:AddSlider("Atmos Density",0,1,aj.AtmosDensity,"",function(br)aj.AtmosDensity=br end)
+bq:AddSlider("Atmos Haze",0,10,aj.AtmosHaze,"",function(br)aj.AtmosHaze=br end)
+bq:AddColorPicker("Atmos Color",aj.AtmosColor,0,function(br)aj.AtmosColor=br end)
+bq:AddToggle("Enable DOF",aj.DofEnabled,false,function(br)aj.DofEnabled=br end)
+bq:AddSlider("DOF Far Int",0,1,aj.DofFarIntensity,"",function(br)aj.DofFarIntensity=br end)
+bq:AddSlider("DOF Focus",0,500,aj.DofFocusDistance,"",function(br)aj.DofFocusDistance=br end)
+bq:AddSlider("DOF Radius",0,100,aj.DofInFocusRadius,"",function(br)aj.DofInFocusRadius=br end)
+bq:AddToggle("Enable Rays",aj.RaysEnabled,false,function(br)aj.RaysEnabled=br end)
+bq:AddSlider("Rays Intensity",0,1,aj.RaysIntensity,"",function(br)aj.RaysIntensity=br end)
+bq:AddSlider("Rays Spread",0,1,aj.RaysSpread,"",function(br)aj.RaysSpread=br end)
+bq:AddToggle("Enable Sky",aj.SkyEnabled,false,function(br)aj.SkyEnabled=br end)
+bq:AddSlider("Star Count",0,10000,aj.SkyStarCount,"",function(br)aj.SkyStarCount=br end)
+bq:AddDropdown("Sky Preset",{"Space","Sunset","Night","Clouds","Red"},"Space",function(br)
+for bs,bt in ipairs(am)do
+if bt.Name==br then aj.SkyPreset=bs;break end
+end
+end)
+
+local br=a6:CreateSection("ESP MASTER",1)
+br:AddToggle("Master Visuals",ak.EspEnabled,true,function(bs)ak.EspEnabled=bs end)
+br:AddToggle("Chams",ak.EspChams,true,function(bs)ak.EspChams=bs end)
+br:AddToggle("Skeleton ESP",ak.EspSkeleton,true,function(bs)ak.EspSkeleton=bs end)
+br:AddToggle("Box Brackets",ak.EspBox,true,function(bs)ak.EspBox=bs end)
+br:AddToggle("Tracers",ak.EspTracers,true,function(bs)ak.EspTracers=bs end)
+br:AddToggle("HP Bar",ak.EspHp,true,function(bs)ak.EspHp=bs end)
+br:AddToggle("Stamina Bar",ak.EspStamina,true,function(bs)ak.EspStamina=bs end)
+br:AddToggle("Distance Text",ak.EspDist,true,function(bs)ak.EspDist=bs end)
+br:AddToggle("Names",ak.EspNames,true,function(bs)ak.EspNames=bs end)
+br:AddToggle("Weapon Tag",ak.EspWeapon,true,function(bs)ak.EspWeapon=bs end)
+br:AddSlider("ESP Max Distance",50,2000,ac.EspMaxDist,"m",function(bs)ac.EspMaxDist=bs end)
+local bs=a6:CreateSection("ESP THICKNESS",1)
+bs:AddSlider("Tracer Thickness",1,6,ak.TracerThickness,"",function(bt)ak.TracerThickness=bt end)
+bs:AddSlider("Skeleton Thickness",1,6,ak.SkeletonThickness,"",function(bt)ak.SkeletonThickness=bt end)
+bs:AddSlider("Box Thickness",1,6,ak.BoxThickness,"",function(bt)ak.BoxThickness=bt end)
+local bt=a6:CreateSection("ESP COLORS",2)
+bt:AddColorPicker("Default ESP Color",ak.EspColor,0,function(bu)ak.EspColor=bu end)
+bt:AddColorPicker("Skeleton Color",ak.SkeletonColor,0,function(bu)ak.SkeletonColor=bu end)
+bt:AddColorPicker("Friend ESP Color",X.Friend,0,function(bu)X.Friend=bu end)
+bt:AddColorPicker("Locked Target Color",X.Locked,0,function(bu)X.Locked=bu end)
+bt:AddColorPicker("Exception Color",X.Exception,0,function(bu)X.Exception=bu end)
+bt:AddColorPicker("HP Good Color",X.HP_Good,0,function(bu)X.HP_Good=bu end)
+bt:AddColorPicker("HP Mid Color",X.HP_Mid,0,function(bu)X.HP_Mid=bu end)
+bt:AddColorPicker("HP Low Color",X.HP_Low,0,function(bu)X.HP_Low=bu end)
+bt:AddColorPicker("Stamina Color",X.Stamina,0,function(bu)X.Stamina=bu end)
+bt:AddColorPicker("Text Color",X.Text,0,function(bu)X.Text=bu end)
+local bu=a6:CreateSection("BOT ESP",2)
+bu:AddToggle("Bot ESP",a1,false,function(bv)
+a1=bv
+if not bv then ClearBotESP()end
+end)
+
+local bv=a7:CreateSection("EXCEPTION LIST",1)
+local bw=bv:AddInput("Player Name","",function(bw)end)
+bv:AddButton("Add to Exception",function()
+local bx=bw:Get():gsub("^%s*(.-)%s*$","%1")
+if bx~=""then
+al[bx]=true
+ShowNotification("Added: "..bx)
+RefreshExceptionUI()
+end
+end)
+bv:AddButton("Clear All Exceptions",function()
+al={}
+RefreshExceptionUI()
+end)
+local bx=a7:CreateSection("CURRENT EXCEPTIONS",1)
+Create("Frame",{
+Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundTransparency=1,Parent=bx and bx.content or a7:CreateSection("_dummy",1).content
+})
+function RefreshExceptionUI()
+
+local by={}
+for bz,bA in pairs(al)do by[#by+1]=bz end
+if#by==0 then
+ShowNotification"No exceptions"
+else
+ShowNotification("Exceptions: "..table.concat(by,", "))
+end
+end
+
+local by=G:CreateTab"Configuration"
+
+local bz=by:CreateSection("COMMUNITY",1)
+bz:AddButton("discord.gg/JwKy9mv2D [COPY]",function()OpenDiscord()end)
+local bA=by:CreateSection("CONFIGURATION SYSTEM",1)
+local bB=bA:AddInput("Config Name","",function(bB)end)
+
+local Z=by:CreateSection("MENU SETTINGS",2)
+Z:AddColorPicker("Menu Accent",o.Accent,0,function(_)
+o.Accent=_;m=_
+for bC,bD in pairs(G.Tabs)do
+if bD==G.CurrentTab then
+bD.Btn.BackgroundColor3=o.ElementBg
+bD.Stroke.Color=o.BorderOuter
+end
+end
+end)
+Z:AddColorPicker("Menu Background",o.Background,0,function(bC)
+o.Background=bC;n=bC
+x.BackgroundColor3=bC
+end)
+Z:AddColorPicker("Menu Top Bar",o.TopBar,0,function(bC)o.TopBar=bC end)
+Z:AddColorPicker("Menu Text",o.TextMain,0,function(bC)o.TextMain=bC end)
+Z:AddColorPicker("Menu Muted Text",o.TextMuted,0,function(bC)o.TextMuted=bC end)
+Z:AddButton("Set Menu Keybind (RightShift default)",function()
+ShowNotification"Press any key..."
+local bC
+bC=c.InputBegan:Connect(function(bD,_)
+if _ then return end
+if bD.UserInputType==Enum.UserInputType.Keyboard then
+ac.UiKeybind=bD.KeyCode
+ShowNotification("Menu keybind: "..bD.KeyCode.Name)
+bC:Disconnect()
+end
+end)
+end)
+
+local bC=by:CreateSection("SAVED CONFIGS",3)
+local function GetConfigPath()return"rat_configs.json"end
+local bD={}
+local function LoadConfigsFromFile()
+if isfile and isfile(GetConfigPath())then
+local _,bE=pcall(function()return f:JSONDecode(readfile(GetConfigPath()))end)
+if _ and bE then bD=bE end
+end
+end
+local function SaveConfigsToFile()
+if writefile then pcall(function()writefile(GetConfigPath(),f:JSONEncode(bD))end)end
+end
+
+local bE
+bE=function()
+bC:Clear()
+bC:AddButton("🔄 Refresh List",function()
+LoadConfigsFromFile()
+bE()
+end)
+bC:AddButton("🗑 Delete All Configs",function()
+bD={}
+SaveConfigsToFile()
+bE()
+end)
+local _=0
+for bF,bG in pairs(bD)do
+_=_+1
+bC:AddButton("📂 "..bF,function()
+
+if bG.Settings then
+for bH,bI in pairs(bG.Settings)do
+if ac[bH]~=nil then ac[bH]=bI end
+end
+end
+if bG.VisSettings then
+for bH,bI in pairs(bG.VisSettings)do
+if aj[bH]~=nil then aj[bH]=bI end
+end
+end
+if bG.Movement then
+for bH,bI in pairs(bG.Movement)do
+if aY[bH]~=nil then aY[bH]=bI end
+end
+end
+if bG.V then
+for bH,bI in pairs(bG.V)do
+if aJ[bH]~=nil then aJ[bH]=bI end
+end
+end
+
+
+if l then l.FieldOfView=ac.CameraFOV end
+ApplyLighting()
+UpdateCrosshair()
+UpdateSelfChams()
+if aJ.FPSBoost or aJ.XRay then ScanWorld()end
+if aJ.Skybox then ApplySkybox()end
+
+ShowNotification("Loaded: "..bF)
+end)
+end
+if _==0 then
+bC:AddButton("No configs found",function()end)
+end
+end
+
+bA:AddButton("💾 Save Config",function()
+local bF=bB:Get():gsub("^%s*(.-)%s*$","%1")
+if bF==""then ShowNotification"Enter config name!";return end
+
+
+bA:AddButton("💾 Save Config",function()
+local bG=bB:Get():gsub("^%s*(.-)%s*$","%1")
+if bG==""then ShowNotification"Enter config name!";return end
+local function ser(bH)
+local bI={}
+for _,bJ in pairs(bH)do
+if typeof(bJ)=="Color3"then
+bI[_]={__c3=true,r=bJ.R,g=bJ.G,b=bJ.B}
+elseif type(bJ)=="table"then
+bI[_]=ser(bJ)
+elseif type(bJ)=="number"or type(bJ)=="string"or type(bJ)=="boolean"then
+bI[_]=bJ
+end
+end
+return bI
+end
+bD[bG]={
+Settings=ser(ac),
+VisSettings=ser(aj),
+Movement=ser(aY),
+V=ser(aJ),
+SA=ser(ad),
+Esp=ser(ak),
+}
+SaveConfigsToFile()
+ShowNotification("Config Saved: "..bG)
+bE()
+end)
+
+SaveConfigsToFile()
+ShowNotification("Config Saved: "..bF)
+bE()
+end)
+
+LoadConfigsFromFile()
+bE()
+
+
+
+c.InputBegan:Connect(function(bF,bG)
+if bG then return end
+if bF.KeyCode==ac.UiKeybind then
+SetMenuVisible(not E)
+return
+end
+if bF.KeyCode==Enum.KeyCode.F6 then
+ad.Debug=not ad.Debug
+print("[SA] debug "..(ad.Debug and"ON"or"OFF"))
+end
+end)
+
+b:BindToRenderStep("ratCameraLock",Enum.RenderPriority.Camera.Value+1,function(bF)
+if aH then return end
+if ac.LockOnEnabled and at then
+if av then
+local bG=an[av]
+if not bG or not bG.Character or not bG.Humanoid or bG.Humanoid.Health<=0 or(ap[av]and not ac.LockFriends)or al[av.Name]then
+av=GetClosestTarget(ac.LockOnDistance)
+end
+else
+av=GetClosestTarget(ac.LockOnDistance)
+end
+if av then
+local bG=an[av]
+if bG and bG.HRP then
+local bH=bG.HRP.Position+Vector3.new(0,ac.LockOnAimOffset,0)
+local bI=CFrame.lookAt(l.CFrame.Position,bH)
+l.CFrame=l.CFrame:Lerp(bI,ac.LockOnSmoothness)
+end
+end
+end
+if l and ac.CameraFOV then l.FieldOfView=ac.CameraFOV end
+if aJ.AspectRatioEnabled and aJ.AspectRatioX and aJ.AspectRatioY then
+local bG=l.CFrame
+local bH=bG.Position
+local bI=bG.RightVector*aJ.AspectRatioX
+local bJ=bG.UpVector*aJ.AspectRatioY
+local _=bG.LookVector
+l.CFrame=CFrame.new(
+bH.X,bH.Y,bH.Z,
+bI.X,bJ.X,-_.X,
+bI.Y,bJ.Y,-_.Y,
+bI.Z,bJ.Z,-_.Z
+)
+end
+if E then
+pcall(function()c.MouseBehavior=Enum.MouseBehavior.Default;c.MouseIconEnabled=true end)
+end
+end)
+
+b.Heartbeat:Connect(function()
+if ac.NoShakeEnabled then
+local bF=j:FindFirstChild"camera offset folder"
+if bF then
+for bG,bH in pairs(bF:GetChildren())do if bH:IsA"CFrameValue"then bH.Value=CFrame.new()end end
+end
+local bG=j:FindFirstChild"dstore"
+if bG and bG:FindFirstChild"camshakefx"and bG.camshakefx.Value then bG.camshakefx.Value=false end
+end
+if ac.AntiFallDamage then
+local bF=j.Character
+if bF then
+local bG=bF:FindFirstChild"HumanoidRootPart"
+if bG then
+local bH=bG.AssemblyLinearVelocity
+if bH.Y<-40 then bG.AssemblyLinearVelocity=Vector3.new(bH.X,-40,bH.Z)end
+end
+local bH=bF:FindFirstChild"Torso"
+if bH then
+local bI=bH.AssemblyLinearVelocity
+if bI.Y<-40 then bH.AssemblyLinearVelocity=Vector3.new(bI.X,-40,bI.Z)end
+end
+end
+end
+end)
+
+LoadConfigsFromFile()
+UpdateCrosshair()
+G:Notify("rat.hook loaded | RightShift = Menu",4)
+print"[rat.hook] Unified build ready"
