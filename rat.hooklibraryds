@@ -1,291 +1,779 @@
+local settings = {
+    Dim = 0.80,
+    RainDensity = 1.0,
+    GlassDensity = 1.0,
+    RainSpeed = 1.75,
+    IconGlow = 0.5,
+    PulseSeconds = 2.6,
+    ColorInSeconds = 0.45,
+    CopyHoldSeconds = 2,
+    ColorReturnSeconds = 0.45,
+}
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
+local Input = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local invite = "https://discord.com/invite/hSvkckHXu"
+local accent = Color3.fromRGB(255, 83, 95)
+local regularFont = Font.fromEnum(Enum.Font.RobotoMono)
+local boldFont = Font.new(regularFont.Family, Enum.FontWeight.Bold, Enum.FontStyle.Normal)
 
-local LocalPlayer = Players.LocalPlayer
-local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
-
-local DISCORD_LINK = "https://discord.gg/KMVA9mWsN"
-local TOGGLE_KEY = Enum.KeyCode.RightShift
-
-if PlayerGui:FindFirstChild("RatHookWelcome") then
-    PlayerGui.RatHookWelcome:Destroy()
+local function make(class, parent, properties)
+    local object = Instance.new(class)
+    for key, value in pairs(properties) do object[key] = value end
+    object.Parent = parent
+    return object
 end
 
-local UpperColor = Color3.fromRGB(135, 32, 36)
-local LowerColor = Color3.fromRGB(21, 9, 10)
-local Theme = {
-    Bg = LowerColor,
-    TopBar = Color3.fromRGB(28, 12, 13),
-    ElementBg = Color3.fromRGB(34, 14, 16),
-    BorderOuter = UpperColor,
-    BorderInner = Color3.fromRGB(95, 24, 27),
-    Accent = UpperColor,
-    TextMain = Color3.fromRGB(215, 165, 168),
-    TextMuted = Color3.fromRGB(130, 75, 78),
-}
-local MainFont = Enum.Font.Code
+local function outline(parent, color)
+    return make("UIStroke", parent, {Color = color, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border})
+end
 
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "RatHookWelcome"
-ScreenGui.ResetOnSpawn = false
-ScreenGui.IgnoreGuiInset = true
-ScreenGui.DisplayOrder = 9999
-ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-ScreenGui.Parent = PlayerGui
-
-local ScreenDim = Instance.new("Frame", ScreenGui)
-ScreenDim.Size = UDim2.new(1, 0, 1, 0)
-ScreenDim.BackgroundColor3 = Color3.fromRGB(10, 4, 5)
-ScreenDim.BackgroundTransparency = 1
-ScreenDim.BorderSizePixel = 0
-ScreenDim.ZIndex = 1
-
-local SnowContainer = Instance.new("Frame", ScreenGui)
-SnowContainer.Size = UDim2.new(1, 0, 1, 0)
-SnowContainer.BackgroundTransparency = 1
-SnowContainer.ZIndex = 2
-
-local activeSnowflakes = {}
-local SnowConfig = {
-    Words = { "BeeBee", "Rat", "Wallyipe", "rat.hook" },
-    MaxWords = 50,
-    SpawnInterval = 0.25,
-    MinFallTime = 6,
-    MaxFallTime = 11,
-    MinTextSize = 10,
-    MaxTextSize = 14,
-}
-
-local function SpawnSnowWord()
-    if #activeSnowflakes >= SnowConfig.MaxWords then return end
-    local word = SnowConfig.Words[math.random(1, #SnowConfig.Words)]
-    local startX = math.random(5, 95) / 100
-    local direction = (math.random(0, 1) == 0) and -1 or 1
-    local drift = direction * (math.random(80, 240) / 1000)
-    local fallTime = math.random(SnowConfig.MinFallTime * 10, SnowConfig.MaxFallTime * 10) / 10
-
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(0, 100, 0, 18)
-    lbl.AnchorPoint = Vector2.new(0.5, 0.5)
-    lbl.Position = UDim2.new(startX, 0, -0.04, 0)
-    lbl.Rotation = direction * math.random(4, 14)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = word
-    lbl.Font = MainFont
-    lbl.TextSize = math.random(SnowConfig.MinTextSize, SnowConfig.MaxTextSize)
-    lbl.TextColor3 = Theme.TextMain
-    lbl.TextTransparency = 0.7
-    lbl.ZIndex = 2
-    lbl.Parent = SnowContainer
-
-    table.insert(activeSnowflakes, lbl)
-
-    local endX = math.clamp(startX + drift, -0.05, 1.05)
-    local fallTween = TweenService:Create(lbl, TweenInfo.new(fallTime, Enum.EasingStyle.Linear), {
-        Position = UDim2.new(endX, 0, 1.05, 0)
+local function doubleBorder(parent)
+    outline(parent, Color3.fromRGB(4, 4, 4))
+    local inner = make("Frame", parent, {
+        Name = "InnerBorder", Position = UDim2.fromOffset(1, 1),
+        Size = UDim2.new(1, -2, 1, -2), BackgroundTransparency = 1,
+        BorderSizePixel = 0, Active = false,
     })
-    fallTween:Play()
+    outline(inner, Color3.fromRGB(56, 56, 56))
+end
 
-    fallTween.Completed:Connect(function()
-        for i, v in ipairs(activeSnowflakes) do
-            if v == lbl then
-                table.remove(activeSnowflakes, i)
-                break
+local function shaded(parent)
+    return make("UIGradient", parent, {
+        Rotation = 90,
+        Color = ColorSequence.new(Color3.fromRGB(44, 44, 44), Color3.fromRGB(25, 25, 25)),
+    })
+end
+
+local function label(parent, text, position, size, color, textSize)
+    return make("TextLabel", parent, {
+        Position = position, Size = size, BackgroundTransparency = 1,
+        Text = text, TextColor3 = color, TextSize = textSize, FontFace = regularFont,
+        TextXAlignment = Enum.TextXAlignment.Left, BorderSizePixel = 0,
+    })
+end
+
+local parents = {}
+if type(gethui) == "function" then
+    local ok, result = pcall(gethui)
+    if ok and typeof(result) == "Instance" then table.insert(parents, result) end
+end
+local okCore, core = pcall(function() return game:GetService("CoreGui") end)
+if okCore and core then table.insert(parents, core) end
+table.insert(parents, player:WaitForChild("PlayerGui"))
+
+local gui
+for _, parent in ipairs(parents) do
+    local ok, result = pcall(function()
+        local previous = parent:FindFirstChild("RH_DiscordInvite")
+        if previous then previous:Destroy() end
+        local screen = Instance.new("ScreenGui")
+        screen.Name = "RH_DiscordInvite"
+        screen.ResetOnSpawn = false
+        screen.IgnoreGuiInset = true
+        screen.DisplayOrder = 2001
+        screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        screen.Parent = parent
+        return screen
+    end)
+    if ok and result then
+        gui = result
+        break
+    end
+end
+if not gui then return end
+
+
+local rgb, px = Color3.fromRGB, UDim2.fromOffset
+local full = UDim2.fromScale(1,1)
+local center = Vector2.new(0.5,0.5)
+local random = Random.new()
+local touch = Input.TouchEnabled and not Input.MouseEnabled
+local max, min, clamp = math.max, math.min, math.clamp
+local function rand(a,b)
+    return random:NextNumber(a,b)
+end
+local function curve(...)
+    local v = {...}
+    local points = {}
+    for i=1,#v,2 do
+        points[#points+1] = NumberSequenceKeypoint.new(v[i],v[i+1])
+    end
+    return NumberSequence.new(points)
+end
+local function surface(parent,name,depth,color)
+    return make("Frame",parent,{
+        Name=name, Size=full, BackgroundColor3=color or rgb(0,0,0),
+        BackgroundTransparency=1, BorderSizePixel=0, Active=false, ZIndex=depth,
+    })
+end
+local scene = surface(gui,"InviteScene",1)
+scene.Visible = false
+local dim = surface(scene,"ScreenDim",1,rgb(9,7,10))
+local rain = surface(scene,"Rain",2)
+rain.ClipsDescendants = true
+local glass = surface(scene,"WetGlass",3)
+local edgeX = surface(scene,"SideShade",4)
+local edgeY = surface(scene,"TopShade",4)
+local vignette = curve(0,0, 0.14,0.76, 0.36,1, 0.64,1, 0.86,0.76, 1,0)
+make("UIGradient",edgeX,{Transparency=vignette})
+make("UIGradient",edgeY,{Transparency=vignette,Rotation=90})
+
+local function createGlass()
+    local image
+    local ok,result = pcall(function()
+        local n = 48
+        local size = Vector2.new(n,n)
+        image = game:GetService("AssetService"):CreateEditableImage({Size=size})
+        local data=buffer.create(n*n*4)
+        local function bell(x,y)
+            return math.exp(-x*x-y*y)
+        end
+        local function channel(v)
+            return clamp(math.floor(v+0.5),0,255)
+        end
+        for row=0,n-1 do
+            local y=(row+0.5-n*0.49)/(n*0.427)
+            for col=0,n-1 do
+                local x=(col+0.5-n*0.5)/(n*0.403)
+                x=x/(1+0.115*y)
+                local r=math.sqrt(x*x+y*y)
+                local u=(row*n+col)*4
+                local mask=clamp((1.025-r)*17,0,1)
+                local rim=bell((r-0.925)/0.074,0)
+                local light=bell((x+0.33)/0.2,(y+0.49+0.58*(x+0.33))/0.134)
+                local pin=bell((x+0.56)/0.073,(y+0.25)/0.09)
+                local arc=bell((r-0.785)/0.135,(x-0.18)/0.61)*clamp(y*2,0,1)
+                local reflection=bell((r-0.785)/0.13,(x+0.36)/0.48)*clamp(-y*2,0,1)
+                local highlight=light+0.78*pin+0.29*reflection
+                local shade=bell((x-0.1)/0.85,(y-0.13)/0.87)
+                local opacity=mask*(0.24+0.38*r*r+0.25*rim+0.6*arc+1.6*highlight)+(1-mask)*0.82*shade
+                buffer.writeu8(data,u,channel(mask*(25+70*rim+207*arc+330*highlight)))
+                buffer.writeu8(data,u+1,channel(mask*(12+21*rim+78*arc+314*highlight)))
+                buffer.writeu8(data,u+2,channel(mask*(21+29*rim+86*arc+320*highlight)))
+                buffer.writeu8(data,u+3,channel(opacity*255))
             end
         end
-        if lbl then lbl:Destroy() end
+        image:WritePixelsBuffer(Vector2.zero,size,data)
+        local content=Content.fromObject(image)
+        local probe=Instance.new("ImageLabel")
+        probe.ImageContent=content
+        probe:Destroy()
+        local tinted = buffer.create(buffer.len(data))
+        buffer.copy(tinted,0,data)
+        local function tintGlass(green)
+            if green==0 then
+                image:WritePixelsBuffer(Vector2.zero,size,data)
+                return
+            end
+            for u=0,buffer.len(data)-4,4 do
+                local r=buffer.readu8(data,u)
+                local g=buffer.readu8(data,u+1)
+                if r~=g then
+                    local shift=(r-g)*green
+                    buffer.writeu8(tinted,u,channel(r-shift))
+                    buffer.writeu8(tinted,u+1,channel(g+shift))
+                    buffer.writeu8(tinted,u+2,channel(buffer.readu8(data,u+2)+0.4*shift))
+                end
+            end
+            image:WritePixelsBuffer(Vector2.zero,size,tinted)
+        end
+        return {content=content,tint=tintGlass}
+    end)
+    if ok then return image,result.content,result.tint end
+    if image then image:Destroy() end
+    return nil,nil,nil
+end
+local dropImage,dropContent,tintGlass=createGlass()
+local fallbackDrops={}
+local function glassGradient(green)
+    return ColorSequence.new({
+        ColorSequenceKeypoint.new(0,rgb(151,82,94):Lerp(rgb(82,151,121),green)),
+        ColorSequenceKeypoint.new(0.33,rgb(33,14,24):Lerp(rgb(14,33,26),green)),
+        ColorSequenceKeypoint.new(0.62,rgb(14,8,14):Lerp(rgb(8,14,12),green)),
+        ColorSequenceKeypoint.new(0.9,rgb(209,62,81):Lerp(rgb(62,209,140),green)),
+        ColorSequenceKeypoint.new(1,rgb(74,17,25):Lerp(rgb(17,74,48),green)),
+    })
+end
+local defaultGlass = not dropContent and glassGradient(0)
+local rimRed,rimGreen=rgb(152,55,67),rgb(55,152,106)
+local glintRed,glintGreen=rgb(255,228,220),rgb(220,255,239)
+local trailRed,trailGreen=rgb(185,65,84),rgb(65,185,132)
+local function bead(parent)
+    if dropContent then
+        local view=make("ImageLabel",parent,{
+            Name="Water",Size=full,BackgroundTransparency=1,BorderSizePixel=0,
+            ImageContent=dropContent,ImageTransparency=1,
+        })
+        return function(alpha)
+            view.ImageTransparency=1-alpha
+        end
+    end
+    local body=make("Frame",parent,{
+        Name="Water", Size=UDim2.fromScale(0.79,0.84), Position=UDim2.fromScale(0.5,0.5),
+        AnchorPoint=center,BorderSizePixel=0,BackgroundColor3=rgb(255,255,255),
+    })
+    local radius=UDim.new(1,0)
+    make("UICorner",body,{CornerRadius=radius})
+    local gradient=make("UIGradient",body,{Rotation=80,Color=defaultGlass})
+    local rim=make("UIStroke",body,{Thickness=1,Color=rimRed})
+    local glint=make("Frame",body,{
+        Name="Glint",Position=UDim2.fromScale(0.18,0.15),Size=UDim2.fromScale(0.25,0.16),
+        Rotation=-28,BackgroundColor3=glintRed,BorderSizePixel=0,
+    })
+    make("UICorner",glint,{CornerRadius=radius})
+    fallbackDrops[#fallbackDrops+1]={gradient=gradient,rim=rim,glint=glint}
+    return function(alpha)
+        body.BackgroundTransparency=1-0.78*alpha
+        rim.Transparency=1-0.44*alpha
+        glint.BackgroundTransparency=1-0.92*alpha
+    end
+end
+
+local w,h = 0,0
+local alpha=0
+local lanes,streaks,drops = {},{},{}
+local padding=84
+local tail=curve(0,1, 0.28,0.85, 0.78,0.38, 0.95,0.05, 1,0.86)
+local smear=curve(0,1, 0.28,0.76, 0.77,0.42, 1,0.09)
+local function arrange(strip,lane)
+    local height=h+2*padding
+    local drift=lane.slope*height
+    local perStrip=#strip.pieces
+    for i,item in ipairs(strip.pieces) do
+        local y=rand(0,height)
+        local x=(i-1+rand(0,1))/perStrip*(w+drift)-drift
+        item.view.Position=px(x+y*lane.slope,y)
+    end
+end
+local function makeStrip(lane,count)
+    local strip={view=surface(rain,"Sheet",1),pieces={}}
+    for i=1,count do
+        local near=lane.depth
+        local length=math.floor(rand(18,34)+near*rand(28,66))
+        local width=near>0.79 and i%5==1 and 2 or 1
+        local tone=rand(0.02,0.28)+near*0.52
+        local color=rgb(171,43,65):Lerp(rgb(255,107,117),tone)
+        local green=rgb(43,171,111):Lerp(rgb(107,255,181),tone)
+        local view=make("Frame",strip.view,{
+            Name="RainLine",Size=px(width,length),Rotation=-lane.angle,AnchorPoint=center,
+            BorderSizePixel=0,BackgroundColor3=color,BackgroundTransparency=1,
+        })
+        make("UIGradient",view,{Rotation=90,Transparency=tail})
+        local item={view=view,red=color,green=green,opacity=rand(0.15,0.25)+near*rand(0.12,0.32)}
+        strip.pieces[i]=item
+        streaks[#streaks+1]=item
+    end
+    return strip
+end
+local function moveLane(lane,dt)
+    local height=h+2*padding
+    local y=lane.phase*height+lane.speed*dt
+    if y>=height then
+        y=y%height
+        lane.front,lane.next=lane.next,lane.front
+        arrange(lane.next,lane)
+    end
+    lane.phase=y/height
+    lane.front.view.Position=px(y*lane.slope,y-padding)
+    lane.next.view.Position=px((y-height)*lane.slope,y-height-padding)
+end
+
+local function newDrop(runner)
+    local d={runner=runner,opacity=-1}
+    d.view=make("Frame",glass,{
+        Name=runner and "SlidingDrop" or "Dew",BackgroundTransparency=1,
+        BorderSizePixel=0,AnchorPoint=center,Visible=false,ZIndex=3,
+    })
+    d.fade=bead(d.view)
+    if runner then
+        d.trail=make("Frame",glass,{
+            Name="WetTrace",AnchorPoint=center,BackgroundColor3=trailRed,
+            BackgroundTransparency=1,BorderSizePixel=0,Visible=false,ZIndex=1,
+        })
+        make("UIGradient",d.trail,{Rotation=90,Transparency=smear})
+        d.residue=make("Frame",glass,{
+            Name="Residue",BackgroundTransparency=1,BorderSizePixel=0,
+            AnchorPoint=center,Visible=false,ZIndex=2,
+        })
+        d.fadeResidue=bead(d.residue)
+    end
+    return d
+end
+local function spawnDrop(d,first)
+    local runner=d.runner
+    local width=runner and rand(11,23) or rand(5,11)
+    local x,y=rand(0,w),rand(0,h)
+    local opacity=runner and rand(0.82,1) or rand(0.56,0.88)
+    if math.abs(x-w*0.5)<216 and math.abs(y-h*0.5)<160 then
+        x=rand(0,1)<0.5 and rand(0,w*0.24) or rand(w*0.76,w)
+    end
+    d.x,d.y=x,y
+    d.width=width
+    d.height=width*rand(1.02,1.26)
+    d.opacity=-1
+    d.strength=opacity
+    d.form=rand(0.19,0.55)
+    d.stick=d.form+(runner and rand(0.55,2.1) or rand(2.2,6))
+    d.fall=runner and rand(1.05,2.75) or 0
+    d.fadeAt=d.stick+d.fall+rand(0.22,0.85)
+    d.endAt=d.fadeAt+rand(0.55,1.25)
+    d.dry=runner and rand(0.65,1.7) or 0
+    d.t=first and rand(0,d.fadeAt) or -rand(0.12,1.5)
+    d.view.Visible=false
+    d.view.Position=px(x,y)
+    d.view.Size=px(d.width,d.height)
+    if runner then
+        d.length=min(rand(74,212),h*0.28)
+        d.skew=rand(-0.034,0.034)
+        d.trail.Visible=false
+        d.trail.Rotation=-math.deg(math.atan(d.skew))
+        d.residue.Visible=false
+        d.residue.Position=px(d.x,d.y)
+        d.residue.Size=px(width*0.42,width*0.49)
+        d.lastDistance=-1
+        d.lastTrail=-1
+        d.lastResidue=-1
+    end
+end
+local function ease(t)
+    t=clamp(t,0,1)
+    return t*t*(3-2*t)
+end
+local function tickDrop(d,dt)
+    d.t+=dt
+    local t=d.t
+    if t<0 then return end
+    if t>d.endAt+d.dry then spawnDrop(d,false) return end
+    local visibility=ease(t/d.form)*(1-ease((t-d.fadeAt)/(d.endAt-d.fadeAt)))
+    local intensity=visibility*alpha*d.strength
+    if intensity~=d.opacity then
+        d.opacity=intensity
+        d.view.Visible=intensity>0.005
+        d.fade(intensity)
+    end
+    if not d.runner or t<d.stick then return end
+    local p=clamp((t-d.stick)/d.fall,0,1)
+    local distance=d.length*(0.29*ease(p/0.4)+0.71*ease((p-0.49)/0.51))
+    if math.abs(distance-d.lastDistance)>0.25 or (p==1 and d.lastDistance~=distance) then
+        d.lastDistance=distance
+        local dx=d.skew*distance
+        d.view.Position=px(d.x+dx,d.y+distance)
+        d.view.Size=px(d.width,d.height*(1+0.24*math.abs(math.sin(p*math.pi*2))))
+        d.trail.Position=px(d.x+dx*0.5,d.y+distance*0.5)
+        d.trail.Size=px(d.width>=16 and 2 or 1,max(1,distance))
+        d.trail.Visible=distance>3
+        d.residue.Visible=distance>d.width
+    end
+    local wet=alpha*d.strength*(1-ease((t-d.fadeAt)/(d.endAt+d.dry-d.fadeAt)))
+    if wet~=d.lastTrail then
+        d.lastTrail=wet
+        d.trail.BackgroundTransparency=1-0.49*wet
+    end
+    local remnant=wet*ease((distance-d.width)/7)
+    if remnant~=d.lastResidue then
+        d.lastResidue=remnant
+        d.fadeResidue(remnant*0.74)
+    end
+end
+
+local function layoutRain(width,height)
+    if width<8 or height<8 or (width==w and height==h) then return end
+    local first=w==0
+    w,h=width,height
+    if first then
+        local area=clamp(math.sqrt(w*h/(1280*720)),0.58,1.55)
+        local planes=touch and 4 or 6
+        for i=1,planes do
+            local depth=(i-1)/(planes-1)
+            local angle=rand(8,12.5)
+            local lane={phase=rand(0,1),depth=depth,slope=math.tan(math.rad(angle)),angle=angle}
+            local count=math.max(0,math.round((20-depth*9)*area*settings.RainDensity))
+            lane.front=makeStrip(lane,count)
+            lane.next=makeStrip(lane,count)
+            lanes[i]=lane
+        end
+        local runners=math.round((touch and 12 or 21)*area*settings.GlassDensity)
+        local still=math.round((touch and 20 or 38)*area*settings.GlassDensity)
+        for i=1,runners+still do drops[i]=newDrop(i<=runners) end
+    end
+    for _,lane in ipairs(lanes) do
+        lane.speed=(0.54+lane.depth*0.92)*clamp(h,540,1000)*settings.RainSpeed
+        arrange(lane.front,lane)
+        arrange(lane.next,lane)
+        moveLane(lane,0)
+    end
+    for _,d in ipairs(drops) do spawnDrop(d,true) end
+end
+
+local function atmosphere(value)
+    alpha=value
+    dim.BackgroundTransparency=1-settings.Dim*value
+    edgeX.BackgroundTransparency=1-0.46*value
+    edgeY.BackgroundTransparency=1-0.34*value
+    for _,s in ipairs(streaks) do
+        s.view.BackgroundTransparency=1-value*s.opacity
+    end
+end
+
+
+local shadow = surface(scene,"SoftShadow",7)
+local shadeBands = {}
+for i=1,5 do
+    local step = i*i
+    local band=make("Frame",shadow,{
+        Name="Shade",AnchorPoint=center,Position=UDim2.new(0.5,0,0.5,5+step*0.2),
+        BackgroundColor3=rgb(0,0,0),BorderSizePixel=0,BackgroundTransparency=1,
+    })
+    shadeBands[i]=band
+end
+local holder=make("CanvasGroup",scene,{
+    Name="Invite",Size=px(378,244),Position=UDim2.fromScale(0.5,0.5),AnchorPoint=center,
+    GroupTransparency=1,BackgroundTransparency=1,BorderSizePixel=0,ZIndex=10,
+})
+local scale=make("UIScale",holder,{Scale=1})
+local window=make("Frame",holder,{
+    Position=px(1,1),Size=px(376,242),BackgroundColor3=rgb(7,7,7),BorderSizePixel=0,
+})
+doubleBorder(window)
+local panel=make("Frame",window,{
+    Position=px(3,3),Size=px(370,236),BackgroundColor3=rgb(25,25,25),BorderSizePixel=0,
+})
+local lineRed,lineGreen=rgb(220,40,55),rgb(63,224,137)
+local topLine=make("Frame",panel,{Name="Accent",Size=px(370,2),BackgroundColor3=lineRed,BorderSizePixel=0})
+
+local badge = make("Frame", panel, {
+    Position = UDim2.fromOffset(17, 19), Size = UDim2.fromOffset(58, 58),
+    BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0,
+})
+shaded(badge)
+doubleBorder(badge)
+local successColor = rgb(153, 223, 173)
+local glowRed = rgb(255, 35, 58)
+local glowGreen = rgb(45, 237, 130)
+local white = rgb(255, 255, 255)
+local glow = make("CanvasGroup", badge, {
+    Name = "DiscordGlow", AnchorPoint = center, Position = UDim2.fromScale(0.5, 0.5),
+    Size = px(54, 54), BackgroundTransparency = 1, BorderSizePixel = 0,
+    GroupTransparency = 1, GroupColor3 = glowRed, ZIndex = 2,
+})
+local glowStrength = clamp(settings.IconGlow, 0, 1)
+local glowPeriod = max(0.5, settings.PulseSeconds)
+local glowTime = 0
+glow.Visible = glowStrength > 0
+for i = 0, 13 do
+    local layer = make("Frame", glow, {
+        AnchorPoint = center, Position = UDim2.fromScale(0.5, 0.5),
+        Size = px(54 - i*2, 48 - i*2), BorderSizePixel = 0,
+        BackgroundColor3 = white,
+        BackgroundTransparency = 1 - (0.014 + 0.014*i),
+    })
+    make("UICorner", layer, {CornerRadius = UDim.new(1, 0)})
+end
+local iconTint
+do
+    local logo = make("Frame", badge, {
+        Name = "DiscordIcon", AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(36, 28),
+        BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 3,
+    })
+    for _, x in ipairs({8, 20}) do
+        make("Frame", logo, {
+            Name = "EyeShade", Position = px(x, 11), Size = px(8, 8),
+            BackgroundColor3 = rgb(34, 24, 27), BorderSizePixel = 0,
+        })
+    end
+    iconTint = make("CanvasGroup", logo, {
+        Name = "IconTint", Size = full, BackgroundTransparency = 1,
+        GroupColor3 = accent, BorderSizePixel = 0, ZIndex = 2,
+    })
+    local pixels = {
+        {9,1,3,1}, {24,1,3,1}, {6,2,7,1}, {23,2,7,1},
+        {5,3,26,1}, {4,4,28,2}, {3,6,30,2}, {2,8,32,3},
+        {1,11,34,1}, {1,12,9,1}, {14,12,8,1}, {26,12,9,1},
+        {1,13,8,2}, {15,13,6,4}, {27,13,8,2}, {0,15,9,2},
+        {27,15,9,2}, {0,17,10,1}, {14,17,8,1}, {26,17,10,1},
+        {0,18,36,4}, {2,22,7,1}, {12,22,12,1}, {27,22,7,1},
+        {3,23,8,1}, {25,23,8,1}, {4,24,8,1}, {24,24,8,1},
+        {6,25,5,1}, {25,25,5,1}, {8,26,3,1}, {25,26,3,1},
+    }
+    for _, block in ipairs(pixels) do
+        make("Frame", iconTint, {
+            Position = UDim2.fromOffset(block[1], block[2]),
+            Size = UDim2.fromOffset(block[3], block[4]),
+            BackgroundColor3 = white, BorderSizePixel = 0,
+        })
+    end
+end
+
+local hour = tonumber(DateTime.now():FormatLocalTime("HH", "en-us")) or 12
+local period = (hour < 5 or hour >= 23) and "night" or hour < 12 and "morning" or hour < 18 and "afternoon" or "evening"
+local greeting = string.format("good %s, %s!", period, player.Name)
+local hello = label(panel, greeting, px(90, 18), px(264, 18), rgb(181, 181, 181), 13)
+make("UITextSizeConstraint", hello, {MinTextSize = 9, MaxTextSize = 13})
+hello.TextScaled = true
+local title = label(panel, "Discord invite", UDim2.fromOffset(90, 35), UDim2.fromOffset(250, 23), Color3.fromRGB(234, 234, 234), 19)
+title.FontFace = boldFont
+label(panel, "script server", UDim2.fromOffset(90, 58), UDim2.fromOffset(250, 16), Color3.fromRGB(171, 171, 171), 12)
+
+local linkBox = make("Frame", panel, {
+    Position = UDim2.fromOffset(17, 95), Size = UDim2.new(1, -34, 0, 34),
+    BackgroundColor3 = Color3.fromRGB(20, 20, 20), BorderSizePixel = 0,
+})
+doubleBorder(linkBox)
+local link = make("TextBox", linkBox, {
+    Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -16, 1, 0),
+    BackgroundTransparency = 1, BorderSizePixel = 0, FontFace = regularFont, TextSize = 13,
+    TextColor3 = Color3.fromRGB(221, 221, 221), Text = invite,
+    ClearTextOnFocus = false, TextEditable = false, TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd,
+})
+local function selectLink()
+    link:CaptureFocus()
+    task.defer(function()
+        if gui.Parent and link:IsFocused() then
+            link.CursorPosition = #invite + 1
+            link.SelectionStart = 1
+        end
     end)
 end
-
-task.spawn(function()
-    while ScreenGui and ScreenGui.Parent do
-        if SnowContainer.Visible then
-            SpawnSnowWord()
+link.Focused:Connect(function()
+    task.defer(function()
+        if gui.Parent and link:IsFocused() then
+            link.CursorPosition = #invite + 1
+            link.SelectionStart = 1
         end
-        task.wait(SnowConfig.SpawnInterval)
+    end)
+end)
+
+local function button(parent, text, position, size, color)
+    local frame = make("Frame", parent, {
+        Position = position, Size = size, BackgroundColor3 = Color3.new(1, 1, 1),
+        BorderSizePixel = 0,
+    })
+    local gradient = shaded(frame)
+    doubleBorder(frame)
+    local control = make("TextButton", frame, {
+        Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
+        BorderSizePixel = 0, FontFace = boldFont, Text = text, TextColor3 = color, TextSize = 14,
+        TextStrokeColor3 = Color3.new(0, 0, 0), TextStrokeTransparency = 0.45, AutoButtonColor = false, Modal = true,
+    })
+    control.MouseEnter:Connect(function()
+        gradient.Color = ColorSequence.new(Color3.fromRGB(55, 55, 55), Color3.fromRGB(31, 31, 31))
+    end)
+    control.MouseLeave:Connect(function()
+        gradient.Color = ColorSequence.new(Color3.fromRGB(44, 44, 44), Color3.fromRGB(25, 25, 25))
+    end)
+    return control, frame
+end
+local copyButton = button(panel, "get link", UDim2.fromOffset(17, 145), UDim2.new(1, -34, 0, 34), accent)
+local cancelButton = button(panel, "not now", UDim2.fromOffset(17, 187), UDim2.new(1, -34, 0, 34), Color3.fromRGB(210, 210, 210))
+local reopenHolder = make("Frame", gui, {
+    Name = "Reopen", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(378, 36), BackgroundTransparency = 1, Visible = false, ZIndex = 10,
+})
+local reopenScale = make("UIScale", reopenHolder, {Scale = 1})
+local reopen = button(reopenHolder, "show invitation", UDim2.fromOffset(0, 0), UDim2.fromScale(1, 1), accent)
+
+local fadeSeconds = max(0.05, settings.ColorInSeconds)
+local holdEnd = fadeSeconds + max(0, settings.CopyHoldSeconds)
+local returnSeconds = max(0.05, settings.ColorReturnSeconds)
+local tintTime
+local currentGreen = 0
+local function applyTint(green)
+    if currentGreen == green then return end
+    currentGreen = green
+    iconTint.GroupColor3 = accent:Lerp(successColor,green)
+    copyButton.TextColor3 = iconTint.GroupColor3
+    glow.GroupColor3 = glowRed:Lerp(glowGreen,green)
+    topLine.BackgroundColor3 = lineRed:Lerp(lineGreen,green)
+    for _,s in ipairs(streaks) do
+        s.view.BackgroundColor3 = s.red:Lerp(s.green,green)
     end
-end)
-
-local MainFrame = Instance.new("Frame", ScreenGui)
-MainFrame.Size = UDim2.new(0, 400, 0, 240)
-MainFrame.Position = UDim2.new(0.5, -200, 0.5, -120)
-MainFrame.BackgroundColor3 = Theme.Bg
-MainFrame.BackgroundTransparency = 1
-MainFrame.BorderSizePixel = 0
-MainFrame.ZIndex = 5
-MainFrame.Parent = ScreenGui
-
-local corner = Instance.new("UICorner", MainFrame)
-corner.CornerRadius = UDim.new(0, 6)
-
-local stroke = Instance.new("UIStroke", MainFrame)
-stroke.Color = Theme.BorderOuter
-stroke.Thickness = 1.5
-
-local TitleBox = Instance.new("Frame", MainFrame)
-TitleBox.Size = UDim2.new(1, -20, 0, 30)
-TitleBox.Position = UDim2.new(0, 10, 0, 10)
-TitleBox.BackgroundColor3 = Theme.TopBar
-TitleBox.BorderSizePixel = 0
-TitleBox.ZIndex = 6
-TitleBox.Parent = MainFrame
-
-local corner2 = Instance.new("UICorner", TitleBox)
-corner2.CornerRadius = UDim.new(0, 4)
-local stroke2 = Instance.new("UIStroke", TitleBox)
-stroke2.Color = Theme.BorderOuter
-
-local TitleLabel = Instance.new("TextLabel", TitleBox)
-TitleLabel.Size = UDim2.new(1, 0, 1, 0)
-TitleLabel.BackgroundTransparency = 1
-TitleLabel.Text = "rat.hook"
-TitleLabel.Font = MainFont
-TitleLabel.TextSize = 16
-TitleLabel.TextColor3 = Theme.TextMain
-TitleLabel.ZIndex = 7
-TitleLabel.Parent = TitleBox
-
-local CloseBtn = Instance.new("TextButton", TitleBox)
-CloseBtn.Size = UDim2.new(0, 30, 1, 0)
-CloseBtn.Position = UDim2.new(1, -30, 0, 0)
-CloseBtn.BackgroundTransparency = 1
-CloseBtn.Text = "✕"
-CloseBtn.Font = MainFont
-CloseBtn.TextSize = 16
-CloseBtn.TextColor3 = Theme.TextMain
-CloseBtn.ZIndex = 8
-CloseBtn.Parent = TitleBox
-
-CloseBtn.MouseEnter:Connect(function()
-    CloseBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
-end)
-CloseBtn.MouseLeave:Connect(function()
-    CloseBtn.TextColor3 = Theme.TextMain
-end)
-
-local MainText = Instance.new("TextLabel", MainFrame)
-MainText.Size = UDim2.new(1, -40, 0, 80)
-MainText.Position = UDim2.new(0, 20, 0, 55)
-MainText.BackgroundTransparency = 1
-MainText.Text = "Join our Discord\nto get the script"
-MainText.Font = MainFont
-MainText.TextSize = 16
-MainText.TextColor3 = Theme.TextMain
-MainText.TextYAlignment = Enum.TextYAlignment.Center
-MainText.TextWrapped = true
-MainText.ZIndex = 6
-MainText.Parent = MainFrame
-
-local CopyBtn = Instance.new("TextButton", MainFrame)
-CopyBtn.Size = UDim2.new(1, -40, 0, 40)
-CopyBtn.Position = UDim2.new(0, 20, 1, -60)
-CopyBtn.BackgroundColor3 = Theme.ElementBg
-CopyBtn.BorderSizePixel = 0
-CopyBtn.Text = "Our Discord"
-CopyBtn.Font = MainFont
-CopyBtn.TextSize = 14
-CopyBtn.TextColor3 = Theme.TextMain
-CopyBtn.AutoButtonColor = false
-CopyBtn.ZIndex = 6
-CopyBtn.Parent = MainFrame
-
-local corner3 = Instance.new("UICorner", CopyBtn)
-corner3.CornerRadius = UDim.new(0, 4)
-local stroke3 = Instance.new("UIStroke", CopyBtn)
-stroke3.Color = Theme.BorderOuter
-
-CopyBtn.MouseEnter:Connect(function()
-    TweenService:Create(CopyBtn, TweenInfo.new(0.2), { BackgroundColor3 = Theme.BorderOuter }):Play()
-end)
-CopyBtn.MouseLeave:Connect(function()
-    TweenService:Create(CopyBtn, TweenInfo.new(0.2), { BackgroundColor3 = Theme.ElementBg }):Play()
-end)
-
-local isOpen = false
-local isTweening = false
-
-local function SetMenuState(state)
-    if isTweening then return end
-    isTweening = true
-    isOpen = state
-
-    if state then
-        MainFrame.Visible = true
-        ScreenDim.Visible = true
-        SnowContainer.Visible = true
-        TweenService:Create(ScreenDim, TweenInfo.new(0.3), { BackgroundTransparency = 0.4 }):Play()
-        local t = TweenService:Create(MainFrame, TweenInfo.new(0.3), { BackgroundTransparency = 0 })
-        t:Play()
-        t.Completed:Connect(function() isTweening = false end)
+    local trace = trailRed:Lerp(trailGreen,green)
+    for _,d in ipairs(drops) do
+        if d.trail then d.trail.BackgroundColor3 = trace end
+    end
+    if tintGlass then
+        tintGlass(green)
     else
-        TweenService:Create(ScreenDim, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()
-        local t = TweenService:Create(MainFrame, TweenInfo.new(0.3), { BackgroundTransparency = 1 })
-        t:Play()
-        t.Completed:Connect(function()
-            MainFrame.Visible = false
-            ScreenDim.Visible = false
-            SnowContainer.Visible = false
-            isTweening = false
-        end)
+        local gradient = green == 0 and defaultGlass or glassGradient(green)
+        local rim = rimRed:Lerp(rimGreen,green)
+        local glint = glintRed:Lerp(glintGreen,green)
+        for _,d in ipairs(fallbackDrops) do
+            d.gradient.Color = gradient
+            d.rim.Color = rim
+            d.glint.BackgroundColor3 = glint
+        end
+    end
+end
+local function tintProgress(t)
+    if t < fadeSeconds then return t / fadeSeconds end
+    return 1 - clamp((t - holdEnd) / returnSeconds, 0, 1)
+end
+local function clearCopyTint()
+    tintTime = nil
+    applyTint(0)
+end
+local function updateCopyTint(dt)
+    if not tintTime then return end
+    if tintTime < holdEnd and tintTime + dt >= holdEnd then
+        copyButton.Text = "get link"
+    end
+    tintTime += dt
+    if tintTime >= holdEnd + returnSeconds then
+        clearCopyTint()
+    else
+        applyTint(ease(tintProgress(tintTime)))
     end
 end
 
-CopyBtn.MouseButton1Click:Connect(function()
-    if setclipboard then
-        pcall(setclipboard, DISCORD_LINK)
-        CopyBtn.Text = "Copied!"
-        task.delay(2, function() CopyBtn.Text = "Our Discord" end)
-    else
-        CopyBtn.Text = DISCORD_LINK
+local revision = 0
+copyButton.Activated:Connect(function()
+    revision += 1
+    local stamp = revision
+    local copy = type(setclipboard) == "function" and setclipboard or type(toclipboard) == "function" and toclipboard
+    local copied = false
+    if copy then
+        local ok, result = pcall(copy, invite)
+        copied = ok and result ~= false
     end
-end)
-
-CloseBtn.MouseButton1Click:Connect(function()
-    SetMenuState(false)
-end)
-
-RunService.RenderStepped:Connect(function()
-    if isOpen then
-        pcall(function()
-            UserInputService.MouseBehavior = Enum.MouseBehavior.Default
-            UserInputService.MouseIconEnabled = true
+    if not gui.Parent or revision ~= stamp then return end
+    if copied then
+        tintTime = tintTime and tintProgress(tintTime) * fadeSeconds or 0
+        copyButton.Text = "copied!"
+        copyButton.TextColor3 = iconTint.GroupColor3
+    else
+        clearCopyTint()
+        copyButton.Text = "select and copy the link"
+        copyButton.TextColor3 = Color3.fromRGB(244, 205, 148)
+        selectLink()
+        task.delay(5, function()
+            if gui.Parent and revision == stamp then
+                copyButton.Text = "get link"
+                copyButton.TextColor3 = accent
+            end
         end)
     end
 end)
 
-UserInputService.InputBegan:Connect(function(input, gp)
-    if gp then return end
-    if input.KeyCode == TOGGLE_KEY then
-        SetMenuState(not isOpen)
+
+local requestedOpen=false
+local rainConnection
+local phase=0
+
+-- Сохранённое состояние мыши для восстановления при закрытии
+local savedMouseBehavior = nil
+local savedMouseIconEnabled = nil
+
+local function stopRain()
+    if rainConnection then
+        rainConnection:Disconnect()
+        rainConnection=nil
     end
-end)
-
-task.spawn(function()
-    task.wait(0.5)
-    SetMenuState(true)
-end)
-
-task.spawn(function()
-    task.wait(1)
-    local opened = false
-    if type(openurl) == "function" then
-        opened = pcall(openurl, DISCORD_LINK)
-    elseif type(open_url) == "function" then
-        opened = pcall(open_url, DISCORD_LINK)
+end
+local function paintFade(value)
+    holder.Position=UDim2.new(0.5,0,0.5,14*(1-value))
+    holder.GroupTransparency=1-value
+    for i,band in ipairs(shadeBands) do
+        band.BackgroundTransparency=1-value*(0.175-i*0.024)
     end
-
-    if not opened then
-        if setclipboard then
-            pcall(setclipboard, DISCORD_LINK)
-            pcall(function()
-                game:GetService("StarterGui"):SetCore("SendNotification", {
-                    Title = "rat.hook",
-                    Text = "Discord invite copied to clipboard!",
-                    Duration = 5
-                })
-            end)
+    atmosphere(value)
+end
+local function draw(dt)
+    if not gui.Parent then stopRain() return end
+    updateCopyTint(dt)
+    dt=min(dt,0.08)
+    local target=requestedOpen and 1 or 0
+    if phase~=target then
+        phase=clamp(phase+dt*(requestedOpen and 1/0.35 or -1/0.24),0,1)
+        paintFade(ease(phase))
+    end
+    if phase==0 and not requestedOpen then
+        scene.Visible=false
+        reopenHolder.Visible=true
+        stopRain()
+        return
+    end
+    if glowStrength > 0 then
+        glowTime = (glowTime + dt) % glowPeriod
+        local pulse = 0.5 - 0.5*math.cos(2*math.pi*glowTime/glowPeriod)
+        glow.GroupTransparency = 1 - glowStrength*(0.14 + 0.86*pulse)
+    end
+    for _,lane in ipairs(lanes) do moveLane(lane,dt) end
+    for _,d in ipairs(drops) do tickDrop(d,dt) end
+end
+local function resize()
+    local v=gui.AbsoluteSize
+    if v.X<8 or v.Y<8 then return end
+    local factor=max(0.1,min(1,(v.X-28)/378,(v.Y-28)/244))
+    scale.Scale=factor
+    reopenScale.Scale=factor
+    for i,band in ipairs(shadeBands) do
+        band.Size=px((378+2*i*i)*factor,(244+2*i*i)*factor)
+    end
+    layoutRain(v.X,v.Y)
+end
+local function show(open)
+    if requestedOpen==open then return end
+    requestedOpen=open
+    revision+=1
+    clearCopyTint()
+    copyButton.Text="get link"
+    copyButton.TextColor3=accent
+    if open then
+        reopenHolder.Visible=false
+        scene.Visible=true
+        resize()
+        -- Разблокируем мышь при открытии
+        savedMouseBehavior = Input.MouseBehavior
+        savedMouseIconEnabled = Input.MouseIconEnabled
+        Input.MouseBehavior = Enum.MouseBehavior.Default
+        Input.MouseIconEnabled = true
+    else
+        if link:IsFocused() then
+            link:ReleaseFocus()
+        end
+        -- Восстанавливаем исходное состояние мыши при закрытии
+        if savedMouseBehavior then
+            Input.MouseBehavior = savedMouseBehavior
+            savedMouseBehavior = nil
+        end
+        if savedMouseIconEnabled ~= nil then
+            Input.MouseIconEnabled = savedMouseIconEnabled
+            savedMouseIconEnabled = nil
         end
     end
+    if not rainConnection then
+        rainConnection=RunService.PreRender:Connect(draw)
+    end
+end
+cancelButton.Activated:Connect(function() show(false) end)
+reopen.Activated:Connect(function() show(true) end)
+local inputConnection=Input.InputBegan:Connect(function(input,processed)
+    if not processed and input.KeyCode==Enum.KeyCode.Escape and requestedOpen then show(false) end
 end)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+    if requestedOpen then
+        resize()
+    else
+        local v=gui.AbsoluteSize
+        reopenScale.Scale=max(0.1,min(1,(v.X-28)/378))
+    end
+end)
+gui.Destroying:Connect(function()
+    revision+=1
+    stopRain()
+    inputConnection:Disconnect()
+    if dropImage then dropImage:Destroy() end
+    -- Восстанавливаем мышь если GUI уничтожается в открытом состоянии
+    if savedMouseBehavior then
+        Input.MouseBehavior = savedMouseBehavior
+        savedMouseBehavior = nil
+    end
+    if savedMouseIconEnabled ~= nil then
+        Input.MouseIconEnabled = savedMouseIconEnabled
+        savedMouseIconEnabled = nil
+    end
+end)
+show(true)
